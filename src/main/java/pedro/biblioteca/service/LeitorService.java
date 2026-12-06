@@ -1,84 +1,99 @@
 package pedro.biblioteca.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import pedro.biblioteca.domain.enums.TipoLeitor;
+import org.springframework.transaction.annotation.Transactional;
 import pedro.biblioteca.dto.leitor.LeitorRequest;
 import pedro.biblioteca.dto.leitor.LeitorResponse;
+import pedro.biblioteca.entity.Leitor;
+import pedro.biblioteca.entity.enums.StatusEmprestimo;
+import pedro.biblioteca.entity.enums.TipoLeitor;
 import pedro.biblioteca.exception.ConflitoException;
 import pedro.biblioteca.exception.RecursoNaoEncontradoException;
+import pedro.biblioteca.mapper.LeitorMapper;
 import pedro.biblioteca.repository.EmprestimoRepository;
 import pedro.biblioteca.repository.LeitorRepository;
-
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import pedro.biblioteca.specification.LeitorSpecs;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class LeitorService {
+
+    private static final String RECURSO_LEITOR = "Leitor";
+    private static final String MSG_EMAIL_DUPLICADO = "Já existe um leitor cadastrado com o e-mail %s";
+    private static final String MSG_LEITOR_COM_EMPRESTIMOS_ATIVOS =
+            "Não é possível remover o leitor %d pois possui empréstimos ativos.";
 
     private final LeitorRepository repository;
     private final EmprestimoRepository emprestimoRepository;
+    private final LeitorMapper mapper;
 
-    public List<LeitorResponse> listar(TipoLeitor tipo) {
-        return Optional.ofNullable(tipo)
-                .map(repository::findByTipo)
-                .orElseGet(repository::findAll)
-                .stream()
-                .map(LeitorResponse::de)
-                .toList();
+    public Page<LeitorResponse> listar(String nome, TipoLeitor tipo, Pageable pageable) {
+        Specification<Leitor> filtro = Specification.allOf(
+                LeitorSpecs.nomeContem(nome),
+                LeitorSpecs.tipoIgual(tipo)
+        );
+
+        return repository.findAll(filtro, pageable)
+                .map(mapper::toResponse);
     }
 
     public LeitorResponse buscarPorId(Long id) {
-        return LeitorResponse.de(buscarEntidadePorId(id));
+        return mapper.toResponse(buscarEntidadePorId(id));
     }
 
+    @Transactional
     public LeitorResponse criar(LeitorRequest request) {
-        verificarEmailExistente(request.email());
-        LeitorDomain leitorSalvo = repository.save(request.toDomain());
-        return LeitorResponse.de(leitorSalvo);
+        validarEmailUnico(request.email());
+
+        Leitor leitor = mapper.toEntity(request);
+        Leitor leitorSalvo = repository.save(leitor);
+
+        return mapper.toResponse(leitorSalvo);
     }
 
+    @Transactional
     public LeitorResponse atualizar(Long id, LeitorRequest request) {
-        LeitorDomain leitor = buscarEntidadePorId(id);
-        validarAtualizacaoEmail(leitor.getEmail(), request.email());
+        Leitor leitor = buscarEntidadePorId(id);
+        validarAtualizacaoEmail(id, leitor.getEmail(), request.email());
 
-        leitor.setNome(request.nome());
-        leitor.setEmail(request.email());
-        leitor.setTipo(request.tipo());
+        mapper.updateEntity(request, leitor);
 
-        return LeitorResponse.de(repository.save(leitor));
+        return mapper.toResponse(leitor);
     }
 
+    @Transactional
     public void remover(Long id) {
-        buscarEntidadePorId(id);
-        verificarSemEmprestimosAtivos(id);
-        repository.deleteById(id);
+        Leitor leitor = buscarEntidadePorId(id);
+        validarSemEmprestimosAtivos(id);
+
+        repository.delete(leitor);
     }
 
-    private LeitorDomain buscarEntidadePorId(Long id) {
+    private Leitor buscarEntidadePorId(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Leitor", id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(RECURSO_LEITOR, id));
     }
 
-    private void validarAtualizacaoEmail(String emailAtual, String novoEmail) {
-        if (!Objects.equals(emailAtual, novoEmail)) {
-            verificarEmailExistente(novoEmail);
+    private void validarEmailUnico(String email) {
+        if (repository.existsByEmailIgnoreCase(email)) {
+            throw new ConflitoException(MSG_EMAIL_DUPLICADO.formatted(email));
         }
     }
 
-    private void verificarEmailExistente(String email) {
-        if (repository.existsByEmail(email)) {
-            throw new ConflitoException("Já existe um leitor cadastrado com o e-mail " + email);
+    private void validarAtualizacaoEmail(Long id, String emailAtual, String novoEmail) {
+        if (repository.existsByEmailIgnoreCaseAndIdNot(novoEmail, id)) {
+            throw new ConflitoException(MSG_EMAIL_DUPLICADO.formatted(novoEmail));
         }
     }
 
-    private void verificarSemEmprestimosAtivos(Long leitorId) {
-        if (emprestimoRepository.countAtivosByLeitorId(leitorId) > 0) {
-            throw new ConflitoException(
-                    "Não é possível remover o leitor " + leitorId + " pois possui empréstimos ativos."
-            );
+    private void validarSemEmprestimosAtivos(Long leitorId) {
+        if (emprestimoRepository.existsByLeitorIdAndStatus(leitorId, StatusEmprestimo.ATIVO)) {
+            throw new ConflitoException(MSG_LEITOR_COM_EMPRESTIMOS_ATIVOS.formatted(leitorId));
         }
     }
 }

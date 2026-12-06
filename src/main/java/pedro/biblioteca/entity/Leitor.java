@@ -1,12 +1,13 @@
 package pedro.biblioteca.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
-import pedro.biblioteca.domain.enums.TipoLeitor;
 import pedro.biblioteca.entity.embeddable.Endereco;
+import pedro.biblioteca.entity.enums.TipoLeitor;
 
 import java.time.Instant;
 
@@ -15,6 +16,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class Leitor {
 
     @Id

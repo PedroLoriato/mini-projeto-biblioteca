@@ -1,19 +1,20 @@
 package pedro.biblioteca.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import pedro.biblioteca.domain.enums.StatusEmprestimo;
+import lombok.*;
+import pedro.biblioteca.entity.enums.StatusEmprestimo;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Objects;
 
 @Entity
 @Table(name = "emprestimo")
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Emprestimo {
 
     @Id
@@ -29,11 +30,13 @@ public class Emprestimo {
     @Column(name = "data_devolucao")
     private Instant dataDevolucao;
 
+    @Builder.Default
     @Column(name = "multa", nullable = false, precision = 10, scale = 2)
     private BigDecimal multa = BigDecimal.ZERO;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Column(name = "status", nullable = false, length = 9)
     private StatusEmprestimo status = StatusEmprestimo.ATIVO;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -44,10 +47,25 @@ public class Emprestimo {
     @JoinColumn(name = "leitor_id", nullable = false)
     private Leitor leitor;
 
-    @Transient
-    public boolean isAtrasado() {
-        return this.status == StatusEmprestimo.ATIVO
-                && this.dataPrevistaDevolucao != null
-                && Instant.now().isAfter(this.dataPrevistaDevolucao);
+    public Boolean isDevolvido() {
+        return StatusEmprestimo.DEVOLVIDO.equals(this.status);
+    }
+
+    public Boolean isAtrasado() {
+        return isAtrasado(Instant.now());
+    }
+
+    public Boolean isAtrasado(Instant referencia) {
+        return StatusEmprestimo.ATIVO.equals(this.status)
+                && Objects.nonNull(this.dataPrevistaDevolucao)
+                && Objects.nonNull(referencia)
+                && referencia.isAfter(this.dataPrevistaDevolucao);
+    }
+
+    public void devolverLivro(Instant dataDevolucao, BigDecimal multaCalculada) {
+        this.dataDevolucao = dataDevolucao;
+        this.multa = multaCalculada;
+        this.status = StatusEmprestimo.DEVOLVIDO;
+        this.livro.incrementarDisponibilidade();
     }
 }

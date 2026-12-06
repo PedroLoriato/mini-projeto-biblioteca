@@ -1,7 +1,7 @@
 package pedro.biblioteca.dto.leitor;
 
-import pedro.biblioteca.domain.enums.TipoLeitor;
 import pedro.biblioteca.dto.endereco.EnderecoDTO;
+import pedro.biblioteca.entity.enums.TipoLeitor;
 
 import java.time.Instant;
 
