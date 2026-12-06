@@ -1,16 +1,13 @@
 package pedro.biblioteca.dto.livro;
 
 import jakarta.validation.constraints.*;
-import pedro.biblioteca.domain.LivroDomain;
+
+import java.util.List;
 
 public record LivroRequest(
         @NotBlank(message = "O título é obrigatório")
-        @Size(max = 150, message = "O título deve ter no máximo 150 caracteres")
+        @Size(max = 200, message = "O título deve ter no máximo 200 caracteres")
         String titulo,
-
-        @NotBlank(message = "O autor é obrigatório")
-        @Size(max = 100, message = "O autor deve ter no máximo 100 caracteres")
-        String autor,
 
         @NotBlank(message = "O ISBN é obrigatório")
         @Pattern(regexp = "\\d{13}", message = "O ISBN deve conter exatamente 13 dígitos numéricos")
@@ -22,15 +19,14 @@ public record LivroRequest(
 
         @NotNull(message = "A quantidade total é obrigatória")
         @Positive(message = "A quantidade total deve ser maior que zero")
-        Integer quantidadeTotal
+        Integer quantidadeTotal,
+
+        @NotNull(message = "O ID da categoria é obrigatório")
+        @Positive(message = "O ID da categoria deve ser maior que zero")
+        Long categoriaId,
+
+        @NotEmpty(message = "O livro deve possuir ao menos um autor")
+        List<@NotNull(message = "O ID do autor não pode ser nulo")
+        @Positive(message = "O ID do autor deve ser maior que zero") Long> autoresIds
 ) {
-    public LivroDomain toDomain() {
-        return LivroDomain.builder()
-                .titulo(this.titulo)
-                .autor(this.autor)
-                .isbn(this.isbn)
-                .anoPublicacao(this.anoPublicacao)
-                .quantidadeTotal(this.quantidadeTotal)
-                .build();
-    }
 }

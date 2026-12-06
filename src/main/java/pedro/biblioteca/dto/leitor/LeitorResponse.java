@@ -1,20 +1,16 @@
 package pedro.biblioteca.dto.leitor;
 
-import pedro.biblioteca.domain.LeitorDomain;
 import pedro.biblioteca.domain.enums.TipoLeitor;
+import pedro.biblioteca.dto.endereco.EnderecoDTO;
+
+import java.time.Instant;
 
 public record LeitorResponse(
         Long id,
         String nome,
         String email,
-        TipoLeitor tipo
+        TipoLeitor tipo,
+        EnderecoDTO endereco,
+        Instant criadoEm
 ) {
-    public static LeitorResponse de(LeitorDomain leitor) {
-        return new LeitorResponse(
-                leitor.getId(),
-                leitor.getNome(),
-                leitor.getEmail(),
-                leitor.getTipo()
-        );
-    }
 }

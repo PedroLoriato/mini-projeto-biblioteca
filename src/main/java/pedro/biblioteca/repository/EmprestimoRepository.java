@@ -1,26 +1,62 @@
 package pedro.biblioteca.repository;
 
-import pedro.biblioteca.domain.EmprestimoDomain;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import pedro.biblioteca.domain.enums.StatusEmprestimo;
+import pedro.biblioteca.dto.relatorio.LivroRanking;
+import pedro.biblioteca.entity.Emprestimo;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-public interface EmprestimoRepository {
-    EmprestimoDomain save(EmprestimoDomain emprestimo);
+public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
 
-    Optional<EmprestimoDomain> findById(Long id);
+    @Override
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Page<Emprestimo> findAll(Pageable pageable);
 
-    List<EmprestimoDomain> findAll();
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Page<Emprestimo> findByLeitorId(Long leitorId, Pageable pageable);
 
-    Long countAtivosByLivroId(Long livroId);
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Page<Emprestimo> findByStatus(StatusEmprestimo status, Pageable pageable);
 
-    Long countAtivosByLeitorId(Long leitorId);
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Page<Emprestimo> findByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status, Pageable pageable);
 
-    Map<Long, Long> countAtivosPorLivro();
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Page<Emprestimo> findByStatusAndDataPrevistaDevolucaoBefore(
+            StatusEmprestimo status,
+            Instant referencia,
+            Pageable pageable
+    );
 
-    Boolean existsAtrasadoByLeitorId(Long leitorId, LocalDate dataReferencia);
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Optional<Emprestimo> findComDetalhesById(Long id);
 
-    List<EmprestimoDomain> findAtrasados(LocalDate dataReferencia);
+    long countByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
+
+    long countByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
+
+    boolean existsByLeitorIdAndStatusAndDataPrevistaDevolucaoBefore(
+            Long leitorId,
+            StatusEmprestimo status,
+            Instant referencia
+    );
+
+    boolean existsByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
+
+    boolean existsByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
+
+    @Query("""
+            select new pedro.biblioteca.dto.LivroRankingResponse(l.id, l.titulo, count(e))
+            from Emprestimo e join e.livro l
+            group by l.id, l.titulo
+            order by count(e) desc
+            """)
+    List<LivroRanking> buscarMaisEmprestados(Pageable pageable);
 }

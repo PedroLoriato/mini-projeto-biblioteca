@@ -1,25 +1,17 @@
 package pedro.biblioteca.dto.livro;
 
-import pedro.biblioteca.domain.LivroDomain;
+import java.time.Instant;
+import java.util.List;
 
 public record LivroResponse(
         Long id,
         String titulo,
-        String autor,
         String isbn,
         Integer anoPublicacao,
+        String categoria,
+        List<String> autores,
         Integer quantidadeTotal,
-        Integer quantidadeDisponivel
+        Integer quantidadeDisponivel,
+        Instant criadoEm
 ) {
-    public static LivroResponse de(LivroDomain livro, Integer quantidadeDisponivel) {
-        return new LivroResponse(
-                livro.getId(),
-                livro.getTitulo(),
-                livro.getAutor(),
-                livro.getIsbn(),
-                livro.getAnoPublicacao(),
-                livro.getQuantidadeTotal(),
-                quantidadeDisponivel
-        );
-    }
 }

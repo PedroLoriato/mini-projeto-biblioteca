@@ -2,7 +2,6 @@ package pedro.biblioteca.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import pedro.biblioteca.domain.LeitorDomain;
 import pedro.biblioteca.domain.enums.TipoLeitor;
 import pedro.biblioteca.dto.leitor.LeitorRequest;
 import pedro.biblioteca.dto.leitor.LeitorResponse;

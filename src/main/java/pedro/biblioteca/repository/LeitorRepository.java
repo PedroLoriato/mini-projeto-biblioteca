@@ -1,19 +1,20 @@
 package pedro.biblioteca.repository;
 
-import pedro.biblioteca.domain.LeitorDomain;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
 import pedro.biblioteca.domain.enums.TipoLeitor;
+import pedro.biblioteca.entity.Leitor;
 
-import java.util.List;
-import java.util.Optional;
+public interface LeitorRepository extends JpaRepository<Leitor, Long> {
 
-public interface LeitorRepository {
-    List<LeitorDomain> findAll();
-    List<LeitorDomain> findByTipo(TipoLeitor tipo);
-    Optional<LeitorDomain> findById(Long id);
-    LeitorDomain save(LeitorDomain curso);
-    void deleteById(Long id);
+    boolean existsByEmailIgnoreCase(String email);
 
-    Boolean existsById(Long id);
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-    Boolean existsByEmail(String email);
+    Page<Leitor> findByNomeContainingIgnoreCase(String nome, Pageable pageable);
+
+    Page<Leitor> findByTipo(TipoLeitor tipo, Pageable pageable);
+
+    Page<Leitor> findByNomeContainingIgnoreCaseAndTipo(String nome, TipoLeitor tipo, Pageable pageable);
 }

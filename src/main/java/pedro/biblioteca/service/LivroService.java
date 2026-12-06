@@ -2,7 +2,6 @@ package pedro.biblioteca.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import pedro.biblioteca.domain.LivroDomain;
 import pedro.biblioteca.dto.livro.LivroRequest;
 import pedro.biblioteca.dto.livro.LivroResponse;
 import pedro.biblioteca.exception.ConflitoException;
