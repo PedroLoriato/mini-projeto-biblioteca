@@ -13,6 +13,7 @@ spring:
   data:
     web:
       pageable:
+        min-page-size: 1
         default-page-size: 5
         max-page-size: 100
 
@@ -33,6 +34,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+logging:
+  level:
+    org:
+      flywaydb: DEBUG
 
 biblioteca:
   emprestimo:

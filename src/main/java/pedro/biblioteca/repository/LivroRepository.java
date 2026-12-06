@@ -9,11 +9,11 @@ import java.util.Optional;
 
 public interface LivroRepository extends JpaRepository<Livro, Long>, JpaSpecificationExecutor<Livro> {
 
-    boolean existsByIsbn(String isbn);
+    Boolean existsByIsbn(String isbn);
 
-    boolean existsByIsbnAndIdNot(String isbn, Long id);
+    Boolean existsByIsbnAndIdNot(String isbn, Long id);
 
-    boolean existsByCategoriaId(Long categoriaId);
+    Boolean existsByCategoriaId(Long categoriaId);
 
     @EntityGraph(attributePaths = {"categoria", "autores", "autores.autor"})
     Optional<Livro> findComDetalhesById(Long id);

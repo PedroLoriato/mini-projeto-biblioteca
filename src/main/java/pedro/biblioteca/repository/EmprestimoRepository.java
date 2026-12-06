@@ -4,59 +4,60 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
-import pedro.biblioteca.domain.enums.StatusEmprestimo;
+import org.springframework.data.repository.query.Param;
 import pedro.biblioteca.dto.relatorio.LivroRanking;
 import pedro.biblioteca.entity.Emprestimo;
+import pedro.biblioteca.entity.enums.StatusEmprestimo;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
-
-    @Override
-    @EntityGraph(attributePaths = {"livro", "leitor"})
-    Page<Emprestimo> findAll(Pageable pageable);
-
-    @EntityGraph(attributePaths = {"livro", "leitor"})
-    Page<Emprestimo> findByLeitorId(Long leitorId, Pageable pageable);
-
-    @EntityGraph(attributePaths = {"livro", "leitor"})
-    Page<Emprestimo> findByStatus(StatusEmprestimo status, Pageable pageable);
-
-    @EntityGraph(attributePaths = {"livro", "leitor"})
-    Page<Emprestimo> findByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status, Pageable pageable);
-
-    @EntityGraph(attributePaths = {"livro", "leitor"})
-    Page<Emprestimo> findByStatusAndDataPrevistaDevolucaoBefore(
-            StatusEmprestimo status,
-            Instant referencia,
-            Pageable pageable
-    );
+public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long>, JpaSpecificationExecutor<Emprestimo> {
 
     @EntityGraph(attributePaths = {"livro", "leitor"})
     Optional<Emprestimo> findComDetalhesById(Long id);
 
-    long countByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
-
-    long countByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
-
-    boolean existsByLeitorIdAndStatusAndDataPrevistaDevolucaoBefore(
-            Long leitorId,
-            StatusEmprestimo status,
-            Instant referencia
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    @Query("""
+            SELECT e FROM Emprestimo e
+            WHERE e.status = :status
+              AND e.dataPrevistaDevolucao < :referencia
+            """)
+    Page<Emprestimo> buscarAtrasados(
+            @Param("status") StatusEmprestimo status,
+            @Param("referencia") Instant referencia,
+            Pageable pageable
     );
 
-    boolean existsByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
-
-    boolean existsByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
+    @Query("""
+            SELECT COUNT(e) > 0 FROM Emprestimo e
+            WHERE e.leitor.id = :leitorId
+              AND e.status = :status
+              AND e.dataPrevistaDevolucao < :referencia
+            """)
+    Boolean existeAtrasoParaLeitor(
+            @Param("leitorId") Long leitorId,
+            @Param("status") StatusEmprestimo status,
+            @Param("referencia") Instant referencia
+    );
 
     @Query("""
-            select new pedro.biblioteca.dto.LivroRankingResponse(l.id, l.titulo, count(e))
-            from Emprestimo e join e.livro l
-            group by l.id, l.titulo
-            order by count(e) desc
+            SELECT new pedro.biblioteca.dto.LivroRankingResponse(l.id, l.titulo, COUNT(e))
+            FROM Emprestimo e
+            JOIN e.livro l
+            GROUP BY l.id, l.titulo
+            ORDER BY COUNT(e) DESC
             """)
     List<LivroRanking> buscarMaisEmprestados(Pageable pageable);
+
+    Long countByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
+
+    Long countByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
+
+    Boolean existsByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
+
+    Boolean existsByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
 }
