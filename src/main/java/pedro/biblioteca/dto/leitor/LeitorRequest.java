@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import pedro.biblioteca.domain.LeitorDomain;
-import pedro.biblioteca.domain.TipoLeitor;
+import pedro.biblioteca.domain.enums.TipoLeitor;
 
 public record LeitorRequest(
         @NotBlank(message = "O nome é obrigatório")

@@ -1,7 +1,7 @@
 package pedro.biblioteca.repository;
 
 import pedro.biblioteca.domain.LeitorDomain;
-import pedro.biblioteca.domain.TipoLeitor;
+import pedro.biblioteca.domain.enums.TipoLeitor;
 
 import java.util.List;
 import java.util.Optional;

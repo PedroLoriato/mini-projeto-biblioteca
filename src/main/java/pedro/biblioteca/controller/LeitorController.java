@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import pedro.biblioteca.domain.TipoLeitor;
+import pedro.biblioteca.domain.enums.TipoLeitor;
 import pedro.biblioteca.dto.leitor.LeitorRequest;
 import pedro.biblioteca.dto.leitor.LeitorResponse;
 import pedro.biblioteca.service.LeitorService;

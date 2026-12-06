@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service;
 import pedro.biblioteca.domain.EmprestimoDomain;
 import pedro.biblioteca.domain.LeitorDomain;
 import pedro.biblioteca.domain.LivroDomain;
-import pedro.biblioteca.domain.TipoLeitor;
+import pedro.biblioteca.domain.enums.TipoLeitor;
 import pedro.biblioteca.dto.emprestimo.EmprestimoRequest;
 import pedro.biblioteca.dto.emprestimo.EmprestimoResponse;
 import pedro.biblioteca.exception.ConflitoException;

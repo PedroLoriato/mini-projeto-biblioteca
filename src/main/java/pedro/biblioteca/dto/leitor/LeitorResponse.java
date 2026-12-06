@@ -1,7 +1,7 @@
 package pedro.biblioteca.dto.leitor;
 
 import pedro.biblioteca.domain.LeitorDomain;
-import pedro.biblioteca.domain.TipoLeitor;
+import pedro.biblioteca.domain.enums.TipoLeitor;
 
 public record LeitorResponse(
         Long id,
