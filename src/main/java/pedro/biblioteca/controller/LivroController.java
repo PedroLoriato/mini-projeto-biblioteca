@@ -3,8 +3,12 @@ package pedro.biblioteca.controller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pedro.biblioteca.dto.livro.LivroRequest;
@@ -12,8 +16,9 @@ import pedro.biblioteca.dto.livro.LivroResponse;
 import pedro.biblioteca.service.LivroService;
 
 import java.net.URI;
-import java.util.List;
 
+@NullMarked
+@Validated
 @RestController
 @RequestMapping("/livros")
 @RequiredArgsConstructor
@@ -25,34 +30,40 @@ public class LivroController {
     public ResponseEntity<LivroResponse> criar(@Valid @RequestBody LivroRequest request) {
         LivroResponse criado = service.criar(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(criado.id()).toUri();
+                .path("/{id}")
+                .buildAndExpand(criado.id())
+                .toUri();
 
         return ResponseEntity.created(location).body(criado);
     }
 
     @GetMapping
-    public List<LivroResponse> listar(
-            @RequestParam(value = "autor", required = false) String autor,
-            @RequestParam(value = "disponivel", required = false) Boolean disponivel
+    public ResponseEntity<Page<LivroResponse>> listar(
+            @RequestParam(required = false) @Nullable String titulo,
+            @RequestParam(required = false) @Nullable String autor,
+            @RequestParam(required = false) @Nullable @Positive Long categoriaId,
+            @RequestParam(required = false) @Nullable Boolean disponivel,
+            Pageable pageable
     ) {
-        return service.listar(autor, disponivel);
+        return ResponseEntity.ok(service.listar(titulo, autor, categoriaId, disponivel, pageable));
     }
 
     @GetMapping("/{id}")
-    public LivroResponse buscar(@PathVariable @Positive Long id) {
-        return service.buscarPorId(id);
+    public ResponseEntity<LivroResponse> buscar(@PathVariable @Positive Long id) {
+        return ResponseEntity.ok(service.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
-    public LivroResponse atualizar(
+    public ResponseEntity<LivroResponse> atualizar(
             @PathVariable @Positive Long id,
-            @Valid @RequestBody LivroRequest request) {
-        return service.atualizar(id, request);
+            @Valid @RequestBody LivroRequest request
+    ) {
+        return ResponseEntity.ok(service.atualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable @Positive Long id) {
+    public ResponseEntity<Void> remover(@PathVariable @Positive Long id) {
         service.remover(id);
+        return ResponseEntity.noContent().build();
     }
 }

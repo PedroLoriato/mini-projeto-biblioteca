@@ -45,7 +45,7 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long>, J
     );
 
     @Query("""
-            SELECT new pedro.biblioteca.dto.LivroRankingResponse(l.id, l.titulo, COUNT(e))
+            SELECT new pedro.biblioteca.dto.relatorio.LivroRanking(l.id, l.titulo, COUNT(e))
             FROM Emprestimo e
             JOIN e.livro l
             GROUP BY l.id, l.titulo

@@ -3,8 +3,12 @@ package pedro.biblioteca.controller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pedro.biblioteca.dto.leitor.LeitorRequest;
@@ -13,8 +17,9 @@ import pedro.biblioteca.entity.enums.TipoLeitor;
 import pedro.biblioteca.service.LeitorService;
 
 import java.net.URI;
-import java.util.List;
 
+@NullMarked
+@Validated
 @RestController
 @RequestMapping("/leitores")
 @RequiredArgsConstructor
@@ -26,31 +31,38 @@ public class LeitorController {
     public ResponseEntity<LeitorResponse> criar(@Valid @RequestBody LeitorRequest request) {
         LeitorResponse criado = service.criar(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(criado.id()).toUri();
+                .path("/{id}")
+                .buildAndExpand(criado.id())
+                .toUri();
 
         return ResponseEntity.created(location).body(criado);
     }
 
     @GetMapping
-    public List<LeitorResponse> listar(@RequestParam(value = "tipo", required = false) TipoLeitor tipo) {
-        return service.listar(tipo);
+    public ResponseEntity<Page<LeitorResponse>> listar(
+            @RequestParam(required = false) @Nullable String nome,
+            @RequestParam(required = false) @Nullable TipoLeitor tipo,
+            Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.listar(nome, tipo, pageable));
     }
 
     @GetMapping("/{id}")
-    public LeitorResponse buscar(@PathVariable @Positive Long id) {
-        return service.buscarPorId(id);
+    public ResponseEntity<LeitorResponse> buscar(@PathVariable @Positive Long id) {
+        return ResponseEntity.ok(service.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
-    public LeitorResponse atualizar(
+    public ResponseEntity<LeitorResponse> atualizar(
             @PathVariable @Positive Long id,
-            @Valid @RequestBody LeitorRequest request) {
-        return service.atualizar(id, request);
+            @Valid @RequestBody LeitorRequest request
+    ) {
+        return ResponseEntity.ok(service.atualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable @Positive Long id) {
+    public ResponseEntity<Void> remover(@PathVariable @Positive Long id) {
         service.remover(id);
+        return ResponseEntity.noContent().build();
     }
 }

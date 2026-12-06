@@ -13,6 +13,5 @@ public interface EmprestimoMapper {
     @Mapping(target = "titulo", source = "livro.titulo")
     @Mapping(target = "leitorId", source = "leitor.id")
     @Mapping(target = "leitor", source = "leitor.nome")
-    @Mapping(target = "atrasado", expression = "java(entity.isAtrasado())")
     EmprestimoResponse toResponse(Emprestimo entity);
 }
