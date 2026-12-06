@@ -81,7 +81,7 @@ public class LivroService {
     @Transactional
     public LivroResponse atualizar(Long id, LivroRequest request) {
         Livro livro = buscarComDetalhesPorId(id);
-        int emprestados = contarEmprestimosAtivos(id);
+        Integer emprestados = contarEmprestimosAtivos(id);
 
         validarAtualizacao(livro, request, emprestados);
         aplicarAtualizacao(livro, request, emprestados);
@@ -142,12 +142,12 @@ public class LivroService {
     }
 
     private Integer contarEmprestimosAtivos(Long livroId) {
-        long ativos = emprestimoRepository.countByLivroIdAndStatus(livroId, StatusEmprestimo.ATIVO);
+        Long ativos = emprestimoRepository.countByLivroIdAndStatus(livroId, StatusEmprestimo.ATIVO);
         return Math.toIntExact(ativos);
     }
 
     private void validarAtualizacao(Livro livro, LivroRequest request, Integer emprestados) {
-        validarIsbnDisponivelParaAtualizacao(livro.getId(), livro.getIsbn(), request.isbn());
+        validarIsbnDisponivelParaAtualizacao(livro.getId(), request.isbn());
         validarQuantidadeTotalMinima(request.quantidadeTotal(), emprestados);
     }
 
@@ -157,7 +157,7 @@ public class LivroService {
         }
     }
 
-    private void validarIsbnDisponivelParaAtualizacao(Long id, String isbnAtual, String novoIsbn) {
+    private void validarIsbnDisponivelParaAtualizacao(Long id, String novoIsbn) {
         if (repository.existsByIsbnAndIdNot(novoIsbn, id)) {
             throw new ConflitoException(MSG_ISBN_DUPLICADO.formatted(novoIsbn));
         }
