@@ -2,7 +2,7 @@ package pedro.biblioteca.policy;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import pedro.biblioteca.domain.TipoLeitor;
+import pedro.biblioteca.domain.enums.TipoLeitor;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

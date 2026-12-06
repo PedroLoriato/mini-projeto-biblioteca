@@ -45,11 +45,7 @@
 
 3. A API estará disponível em `http://localhost:8080`.
 
-#### Carga Inicial e Testes
-
-- Ao iniciar, a classe `CargaInicialConfig` popula automaticamente o repositório em memória com **3 livros**, **2
-  leitores** (um `ALUNO` e um `PROFESSOR`) e **1 empréstimo já em atraso**, permitindo testar imediatamente as regras de
-  bloqueio por atraso, cálculo de multa e listagem de pendências.
+#### Testes
 - Para testar todos os cenários de sucesso e erro, importe o arquivo `biblioteca.postman_collection.json` no Postman
   (variável `base_url` configurada para `http://localhost:8080`).
 

@@ -1,6 +1,7 @@
 package pedro.biblioteca.domain;
 
 import lombok.*;
+import pedro.biblioteca.domain.enums.TipoLeitor;
 
 @Getter
 @Setter

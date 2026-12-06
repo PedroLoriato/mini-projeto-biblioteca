@@ -1,8 +1,33 @@
 HELP.md
 target/
-.mvn/wrapper/maven-wrapper.jar
+.mvn/
+mvnw
+mvnw.cmd
 !**/src/main/**/target/
 !**/src/test/**/target/
+
+### Env & Secrets ###
+.env
+.env.*
+!.env.example
+
+### Banco H2 local & Logs ###
+/data/
+*.mv.db
+*.trace.db
+*.log
+hs_err_pid*
+replay_pid*
+
+### Postman ###
+.postman/
+/postman/*
+!/postman/*.postman_collection.json
+
+### OS ###
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 ### STS ###
 .apt_generated
@@ -18,6 +43,7 @@ target/
 *.iws
 *.iml
 *.ipr
+out/
 
 ### NetBeans ###
 /nbproject/private/
