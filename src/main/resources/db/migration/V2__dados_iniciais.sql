@@ -120,18 +120,18 @@ VALUES
      (SELECT id FROM livro WHERE isbn = '9788576082675'),
      (SELECT id FROM leitor WHERE email = 'ana.souza@estudante.edu.br')),
 
-    -- Cenário 2: Empréstimo DEVOLVIDO com MULTA (Aluno - 5 dias de atraso x R$ 2,00 = R$ 10,00)
+    -- Cenário 2: Empréstimo DEVOLVIDO com MULTA (Aluno - 5 dias de atraso x R$ 1,00 = R$ 5,00)
     (CURRENT_TIMESTAMP - INTERVAL '15' DAY,
      CURRENT_TIMESTAMP - INTERVAL '8' DAY,
      CURRENT_TIMESTAMP - INTERVAL '3' DAY,
-     10.00,
+     5.00,
      'DEVOLVIDO',
      (SELECT id FROM livro WHERE isbn = '9781449373320'),
      (SELECT id FROM leitor WHERE email = 'lucas.oliveira@estudante.edu.br')),
 
-    -- Cenário 3: Empréstimo ATIVO e DENTRO DO PRAZO (Professor - prazo de 15 dias)
+    -- Cenário 3: Empréstimo ATIVO e DENTRO DO PRAZO (Professor - prazo de 14 dias)
     (CURRENT_TIMESTAMP - INTERVAL '3' DAY,
-     CURRENT_TIMESTAMP + INTERVAL '12' DAY,
+     CURRENT_TIMESTAMP + INTERVAL '11' DAY,
      NULL,
      0.00,
      'ATIVO',

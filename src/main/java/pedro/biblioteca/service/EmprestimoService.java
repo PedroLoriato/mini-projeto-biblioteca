@@ -53,27 +53,26 @@ public class EmprestimoService {
     private final EmprestimoMapper mapper;
     private final Clock clock;
 
-    private Instant agora() {
-        return Instant.now(clock);
-    }
-
     public Page<EmprestimoResponse> listar(Long leitorId, StatusEmprestimo status, Pageable pageable) {
         Specification<Emprestimo> filtro = Specification.allOf(
                 EmprestimoSpecs.leitorIgual(leitorId),
                 EmprestimoSpecs.statusIgual(status)
         );
+        Instant referencia = agora();
 
         return repository.findAll(filtro, pageable)
-                .map(mapper::toResponse);
+                .map(emprestimo -> mapper.toResponse(emprestimo, referencia));
     }
 
     public Page<EmprestimoResponse> listarAtrasados(Pageable pageable) {
-        return repository.buscarAtrasados(StatusEmprestimo.ATIVO, agora(), pageable)
-                .map(mapper::toResponse);
+        Instant referencia = agora();
+
+        return repository.buscarAtrasados(StatusEmprestimo.ATIVO, referencia, pageable)
+                .map(emprestimo -> mapper.toResponse(emprestimo, referencia));
     }
 
     public EmprestimoResponse buscarPorId(Long id) {
-        return mapper.toResponse(buscarComDetalhesPorId(id));
+        return mapper.toResponse(buscarComDetalhesPorId(id), agora());
     }
 
     @Transactional
@@ -86,7 +85,7 @@ public class EmprestimoService {
         validarRegrasEmprestimo(livro, leitor, dataEmprestimo, politica);
 
         Emprestimo emprestimoSalvo = registrarNovoEmprestimo(livro, leitor, dataEmprestimo, politica);
-        return mapper.toResponse(emprestimoSalvo);
+        return mapper.toResponse(emprestimoSalvo, dataEmprestimo);
     }
 
     @Transactional
@@ -94,8 +93,14 @@ public class EmprestimoService {
         Emprestimo emprestimo = buscarComDetalhesPorId(id);
         validarEmprestimoAtivo(emprestimo);
 
-        aplicarDevolucao(emprestimo, agora());
-        return mapper.toResponse(emprestimo);
+        Instant dataDevolucao = agora();
+        aplicarDevolucao(emprestimo, dataDevolucao);
+
+        return mapper.toResponse(emprestimo, dataDevolucao);
+    }
+
+    private Instant agora() {
+        return Instant.now(clock);
     }
 
     private void validarRegrasEmprestimo(
@@ -104,7 +109,6 @@ public class EmprestimoService {
             Instant referencia,
             PoliticaEmprestimo politica
     ) {
-
         validarLeitorAtivo(leitor);
         validarDisponibilidadeLivro(livro);
         validarLeitorSemAtrasos(leitor, referencia);
@@ -115,8 +119,8 @@ public class EmprestimoService {
             Livro livro,
             Leitor leitor,
             Instant dataEmprestimo,
-            PoliticaEmprestimo politica) {
-
+            PoliticaEmprestimo politica
+    ) {
         livro.decrementarDisponibilidade();
         Emprestimo novoEmprestimo = construirEmprestimo(livro, leitor, dataEmprestimo, politica);
         return repository.save(novoEmprestimo);
@@ -126,8 +130,8 @@ public class EmprestimoService {
             Livro livro,
             Leitor leitor,
             Instant dataEmprestimo,
-            PoliticaEmprestimo politica) {
-
+            PoliticaEmprestimo politica
+    ) {
         return Emprestimo.builder()
                 .livro(livro)
                 .leitor(leitor)
@@ -177,8 +181,8 @@ public class EmprestimoService {
     }
 
     private void validarLimiteEmprestimosAtivos(Leitor leitor, PoliticaEmprestimo politica) {
-        long ativos = repository.countByLeitorIdAndStatus(leitor.getId(), StatusEmprestimo.ATIVO);
-        int limite = politica.limiteEmprestimos();
+        Long ativos = repository.countByLeitorIdAndStatus(leitor.getId(), StatusEmprestimo.ATIVO);
+        Integer limite = politica.limiteEmprestimos();
 
         if (ativos >= limite) {
             throw new ConflitoException(MSG_LIMITE_EMPRESTIMOS_ATINGIDO.formatted(limite));

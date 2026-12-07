@@ -4,7 +4,6 @@ import org.springframework.stereotype.Component;
 import pedro.biblioteca.config.BibliotecaProperties;
 import pedro.biblioteca.entity.enums.TipoLeitor;
 
-
 @Component
 public class PoliticaAluno extends PoliticaEmprestimoBase {
 

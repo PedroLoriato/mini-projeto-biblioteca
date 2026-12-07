@@ -1,3 +1,6 @@
 package pedro.biblioteca.entity.enums;
 
-public enum StatusEmprestimo {ATIVO, DEVOLVIDO}
+public enum StatusEmprestimo {
+    ATIVO,
+    DEVOLVIDO
+}
