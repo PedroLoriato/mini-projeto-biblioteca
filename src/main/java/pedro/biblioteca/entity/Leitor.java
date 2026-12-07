@@ -1,10 +1,7 @@
 package pedro.biblioteca.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import pedro.biblioteca.entity.embeddable.Endereco;
 import pedro.biblioteca.entity.enums.TipoLeitor;
@@ -14,9 +11,9 @@ import java.time.Instant;
 @Entity
 @Table(name = "leitor")
 @Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder
 public class Leitor {
 
     @Id
@@ -39,4 +36,20 @@ public class Leitor {
     @CreationTimestamp
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Boolean ativo = Boolean.TRUE;
+
+    public Boolean isAtivo() {
+        return Boolean.TRUE.equals(this.ativo);
+    }
+
+    public void ativar() {
+        this.ativo = Boolean.TRUE;
+    }
+
+    public void inativar() {
+        this.ativo = Boolean.FALSE;
+    }
 }

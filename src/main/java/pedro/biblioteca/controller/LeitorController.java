@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pedro.biblioteca.dto.leitor.LeitorRequest;
 import pedro.biblioteca.dto.leitor.LeitorResponse;
+import pedro.biblioteca.dto.leitor.LeitorStatusRequest;
 import pedro.biblioteca.entity.enums.TipoLeitor;
 import pedro.biblioteca.service.LeitorService;
 
@@ -42,9 +43,10 @@ public class LeitorController {
     public ResponseEntity<Page<LeitorResponse>> listar(
             @RequestParam(required = false) @Nullable String nome,
             @RequestParam(required = false) @Nullable TipoLeitor tipo,
+            @RequestParam(required = false) @Nullable Boolean ativo,
             Pageable pageable
     ) {
-        return ResponseEntity.ok(service.listar(nome, tipo, pageable));
+        return ResponseEntity.ok(service.listar(nome, tipo, ativo, pageable));
     }
 
     @GetMapping("/{id}")
@@ -58,6 +60,15 @@ public class LeitorController {
             @Valid @RequestBody LeitorRequest request
     ) {
         return ResponseEntity.ok(service.atualizar(id, request));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> atualizarStatus(
+            @PathVariable @Positive Long id,
+            @RequestBody @Valid LeitorStatusRequest request
+    ) {
+        service.atualizarStatus(id, request.ativo());
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

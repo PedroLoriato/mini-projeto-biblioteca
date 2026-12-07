@@ -1,20 +1,21 @@
 package pedro.biblioteca.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(
         name = "livro_autor",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"livro_id", "autor_id"})
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_livro_autor",
+                columnNames = {"livro_id", "autor_id"}
+        )
 )
 @Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LivroAutor {
 
     @Id
@@ -29,6 +30,7 @@ public class LivroAutor {
     @JoinColumn(name = "autor_id", nullable = false)
     private Autor autor;
 
+    @Builder
     public LivroAutor(Livro livro, Autor autor) {
         this.livro = livro;
         this.autor = autor;

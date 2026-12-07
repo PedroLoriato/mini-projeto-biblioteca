@@ -32,10 +32,11 @@ public class LeitorService {
     private final EmprestimoRepository emprestimoRepository;
     private final LeitorMapper mapper;
 
-    public Page<LeitorResponse> listar(String nome, TipoLeitor tipo, Pageable pageable) {
+    public Page<LeitorResponse> listar(String nome, TipoLeitor tipo, Boolean ativo, Pageable pageable) {
         Specification<Leitor> filtro = Specification.allOf(
                 LeitorSpecs.nomeContem(nome),
-                LeitorSpecs.tipoIgual(tipo)
+                LeitorSpecs.tipoIgual(tipo),
+                LeitorSpecs.ativoIgual(ativo)
         );
 
         return repository.findAll(filtro, pageable)
@@ -59,11 +60,22 @@ public class LeitorService {
     @Transactional
     public LeitorResponse atualizar(Long id, LeitorRequest request) {
         Leitor leitor = buscarEntidadePorId(id);
-        validarAtualizacaoEmail(id, leitor.getEmail(), request.email());
+        validarAtualizacaoEmail(id, request.email());
 
         mapper.updateEntity(request, leitor);
 
         return mapper.toResponse(leitor);
+    }
+
+    @Transactional
+    public void atualizarStatus(Long id, Boolean ativo) {
+        Leitor leitor = buscarEntidadePorId(id);
+
+        if (Boolean.TRUE.equals(ativo)) {
+            leitor.ativar();
+        } else {
+            leitor.inativar();
+        }
     }
 
     @Transactional
@@ -85,7 +97,7 @@ public class LeitorService {
         }
     }
 
-    private void validarAtualizacaoEmail(Long id, String emailAtual, String novoEmail) {
+    private void validarAtualizacaoEmail(Long id, String novoEmail) {
         if (repository.existsByEmailIgnoreCaseAndIdNot(novoEmail, id)) {
             throw new ConflitoException(MSG_EMAIL_DUPLICADO.formatted(novoEmail));
         }

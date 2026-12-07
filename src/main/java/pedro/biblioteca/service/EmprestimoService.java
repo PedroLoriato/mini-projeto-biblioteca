@@ -21,7 +21,6 @@ import pedro.biblioteca.repository.EmprestimoRepository;
 import pedro.biblioteca.repository.LeitorRepository;
 import pedro.biblioteca.repository.LivroRepository;
 import pedro.biblioteca.specification.EmprestimoSpecs;
-import pedro.biblioteca.util.MoedaUtil;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -44,6 +43,8 @@ public class EmprestimoService {
             "O leitor atingiu o limite máximo de %d empréstimos ativos.";
     private static final String MSG_EMPRESTIMO_JA_DEVOLVIDO =
             "O empréstimo %d já foi devolvido.";
+    private static final String MSG_LEITOR_INATIVO =
+            "O leitor %s está inativo e não pode realizar empréstimos.";
 
     private final EmprestimoRepository repository;
     private final LivroRepository livroRepository;
@@ -104,6 +105,7 @@ public class EmprestimoService {
             PoliticaEmprestimo politica
     ) {
 
+        validarLeitorAtivo(leitor);
         validarDisponibilidadeLivro(livro);
         validarLeitorSemAtrasos(leitor, referencia);
         validarLimiteEmprestimosAtivos(leitor, politica);
@@ -131,8 +133,6 @@ public class EmprestimoService {
                 .leitor(leitor)
                 .dataEmprestimo(dataEmprestimo)
                 .dataPrevistaDevolucao(politica.calcularDataPrevistaDevolucao(dataEmprestimo))
-                .multa(MoedaUtil.zero())
-                .status(StatusEmprestimo.ATIVO)
                 .build();
     }
 
@@ -161,6 +161,12 @@ public class EmprestimoService {
     private void validarDisponibilidadeLivro(Livro livro) {
         if (!livro.contemExemplarDisponivel()) {
             throw new ConflitoException(MSG_LIVRO_INDISPONIVEL.formatted(livro.getTitulo()));
+        }
+    }
+
+    private void validarLeitorAtivo(Leitor leitor) {
+        if (!leitor.isAtivo()) {
+            throw new ConflitoException(MSG_LEITOR_INATIVO.formatted(leitor.getNome()));
         }
     }
 
