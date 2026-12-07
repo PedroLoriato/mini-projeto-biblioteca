@@ -2,7 +2,6 @@ package pedro.biblioteca.controller;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.http.ResponseEntity;
@@ -23,11 +22,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RelatorioController {
 
+    private static final String LIMITE_PADRAO = "5";
+    private static final int LIMITE_MINIMO = 1;
+    private static final int LIMITE_MAXIMO = 100;
+
     private final RelatorioService service;
 
     @GetMapping("/livros-mais-emprestados")
     public ResponseEntity<List<LivroRanking>> buscarLivrosMaisEmprestados(
-            @RequestParam(defaultValue = "5") @Positive @Min(1) @Max(100) Integer limite
+            @RequestParam(defaultValue = LIMITE_PADRAO) @Min(LIMITE_MINIMO) @Max(LIMITE_MAXIMO) Integer limite
     ) {
         return ResponseEntity.ok(service.buscarMaisEmprestados(limite));
     }

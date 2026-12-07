@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public final class MoedaUtil {
 
-    private static final int ESCALA_PADRAO = 2;
+    private static final Integer ESCALA_PADRAO = 2;
 
     private MoedaUtil() {
     }

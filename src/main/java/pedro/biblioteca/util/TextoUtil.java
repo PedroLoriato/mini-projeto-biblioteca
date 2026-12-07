@@ -13,6 +13,10 @@ public final class TextoUtil {
         return Objects.nonNull(valor) && !valor.isBlank();
     }
 
+    public static String normalizar(String valor) {
+        return contemTexto(valor) ? valor.trim() : null;
+    }
+
     public static String padraoLike(String valor) {
         return CURINGA_LIKE + valor.trim().toLowerCase() + CURINGA_LIKE;
     }

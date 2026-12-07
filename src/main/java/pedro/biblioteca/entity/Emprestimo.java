@@ -1,8 +1,24 @@
 package pedro.biblioteca.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import pedro.biblioteca.entity.enums.StatusEmprestimo;
+import pedro.biblioteca.util.MoedaUtil;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -32,7 +48,7 @@ public class Emprestimo {
 
     @Builder.Default
     @Column(name = "multa", nullable = false, precision = 10, scale = 2)
-    private BigDecimal multa = BigDecimal.ZERO;
+    private BigDecimal multa = MoedaUtil.zero();
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
@@ -49,10 +65,6 @@ public class Emprestimo {
 
     public Boolean isDevolvido() {
         return StatusEmprestimo.DEVOLVIDO.equals(this.status);
-    }
-
-    public Boolean isAtrasado() {
-        return isAtrasado(Instant.now());
     }
 
     public Boolean isAtrasado(Instant referencia) {

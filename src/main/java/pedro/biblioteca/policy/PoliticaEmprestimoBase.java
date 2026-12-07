@@ -9,7 +9,6 @@ import java.time.temporal.ChronoUnit;
 public abstract class PoliticaEmprestimoBase implements PoliticaEmprestimo {
 
     private static final Long DIAS_ATRASO_MINIMO = 1L;
-    private static final Integer ESCALA_MONETARIA = 2;
 
     private final Integer prazoDias;
     private final Integer limiteAtivos;
@@ -42,8 +41,8 @@ public abstract class PoliticaEmprestimoBase implements PoliticaEmprestimo {
             return MoedaUtil.zero();
         }
 
-        Long diasCompletos = ChronoUnit.DAYS.between(dataPrevistaDevolucao, dataDevolucao);
-        Long diasCobrados = Math.max(DIAS_ATRASO_MINIMO, diasCompletos);
+        long diasCompletos = ChronoUnit.DAYS.between(dataPrevistaDevolucao, dataDevolucao);
+        long diasCobrados = Math.max(DIAS_ATRASO_MINIMO, diasCompletos);
         BigDecimal valorBruto = multaDiaria.multiply(BigDecimal.valueOf(diasCobrados));
 
         return MoedaUtil.arredondar(valorBruto);

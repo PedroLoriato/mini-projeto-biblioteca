@@ -8,14 +8,17 @@ import pedro.biblioteca.dto.livro.LivroRequest;
 import pedro.biblioteca.dto.livro.LivroResponse;
 import pedro.biblioteca.entity.Livro;
 import pedro.biblioteca.entity.LivroAutor;
+import pedro.biblioteca.util.TextoUtil;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, imports = TextoUtil.class)
 public interface LivroMapper {
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "titulo", expression = "java(TextoUtil.normalizar(request.titulo()))")
     @Mapping(target = "quantidadeDisponivel", source = "quantidadeTotal")
     @Mapping(target = "versao", ignore = true)
     @Mapping(target = "criadoEm", ignore = true)
@@ -28,6 +31,7 @@ public interface LivroMapper {
     LivroResponse toResponse(Livro entity);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "titulo", expression = "java(TextoUtil.normalizar(request.titulo()))")
     @Mapping(target = "quantidadeDisponivel", ignore = true)
     @Mapping(target = "versao", ignore = true)
     @Mapping(target = "criadoEm", ignore = true)
@@ -36,11 +40,11 @@ public interface LivroMapper {
     void updateEntity(LivroRequest request, @MappingTarget Livro entity);
 
     default List<String> mapAutores(List<LivroAutor> autores) {
-        if (autores == null) {
+        if (Objects.isNull(autores)) {
             return Collections.emptyList();
         }
         return autores.stream()
-                .map(la -> la.getAutor().getNome())
+                .map(vinculo -> vinculo.getAutor().getNome())
                 .toList();
     }
 }

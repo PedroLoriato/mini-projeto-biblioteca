@@ -11,8 +11,6 @@ import java.util.Objects;
 
 public final class LivroSpecs {
 
-    private static final Integer ESTOQUE_ZERADO = 0;
-
     private LivroSpecs() {
     }
 
@@ -42,9 +40,14 @@ public final class LivroSpecs {
                 : cb.equal(root.get("categoria").get("id"), categoriaId);
     }
 
-    public static Specification<Livro> apenasDisponiveis(Boolean disponivel) {
-        return (root, query, cb) -> Boolean.TRUE.equals(disponivel)
-                ? cb.greaterThan(root.get("quantidadeDisponivel"), ESTOQUE_ZERADO)
-                : null;
+    public static Specification<Livro> disponivel(Boolean disponivel) {
+        return (root, query, cb) -> {
+            if (Objects.isNull(disponivel)) {
+                return null;
+            }
+            return disponivel
+                    ? cb.greaterThan(root.get("quantidadeDisponivel"), Livro.ESTOQUE_ZERADO)
+                    : cb.equal(root.get("quantidadeDisponivel"), Livro.ESTOQUE_ZERADO);
+        };
     }
 }

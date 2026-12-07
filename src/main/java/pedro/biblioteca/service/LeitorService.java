@@ -17,6 +17,7 @@ import pedro.biblioteca.mapper.LeitorMapper;
 import pedro.biblioteca.repository.EmprestimoRepository;
 import pedro.biblioteca.repository.LeitorRepository;
 import pedro.biblioteca.specification.LeitorSpecs;
+import pedro.biblioteca.util.TextoUtil;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +25,7 @@ import pedro.biblioteca.specification.LeitorSpecs;
 public class LeitorService {
 
     private static final String RECURSO_LEITOR = "Leitor";
-    private static final String MSG_EMAIL_DUPLICADO = "Já existe um leitor cadastrado com o e-mail %s";
+    private static final String MSG_EMAIL_DUPLICADO = "Já existe um leitor cadastrado com o e-mail %s.";
     private static final String MSG_LEITOR_COM_EMPRESTIMOS_ATIVOS =
             "Não é possível remover o leitor %d pois possui empréstimos ativos.";
 
@@ -49,7 +50,7 @@ public class LeitorService {
 
     @Transactional
     public LeitorResponse criar(LeitorRequest request) {
-        validarEmailUnico(request.email());
+        validarEmailUnico(TextoUtil.normalizar(request.email()));
 
         Leitor leitor = mapper.toEntity(request);
         Leitor leitorSalvo = repository.save(leitor);
@@ -60,7 +61,7 @@ public class LeitorService {
     @Transactional
     public LeitorResponse atualizar(Long id, LeitorRequest request) {
         Leitor leitor = buscarEntidadePorId(id);
-        validarAtualizacaoEmail(id, request.email());
+        validarAtualizacaoEmail(id, TextoUtil.normalizar(request.email()));
 
         mapper.updateEntity(request, leitor);
 

@@ -13,6 +13,7 @@ import pedro.biblioteca.exception.RecursoNaoEncontradoException;
 import pedro.biblioteca.mapper.CategoriaMapper;
 import pedro.biblioteca.repository.CategoriaRepository;
 import pedro.biblioteca.repository.LivroRepository;
+import pedro.biblioteca.util.TextoUtil;
 
 @Service
 @RequiredArgsConstructor
@@ -20,7 +21,7 @@ import pedro.biblioteca.repository.LivroRepository;
 public class CategoriaService {
 
     private static final String RECURSO_CATEGORIA = "Categoria";
-    private static final String MSG_NOME_DUPLICADO = "Já existe uma categoria cadastrada com o nome %s";
+    private static final String MSG_NOME_DUPLICADO = "Já existe uma categoria cadastrada com o nome '%s'.";
     private static final String MSG_CATEGORIA_COM_LIVROS =
             "Não é possível remover a categoria %d pois possui livros vinculados.";
 
@@ -35,7 +36,7 @@ public class CategoriaService {
 
     @Transactional
     public CategoriaResponse criar(CategoriaRequest request) {
-        validarNomeUnico(request.nome());
+        validarNomeUnico(TextoUtil.normalizar(request.nome()));
 
         Categoria categoria = mapper.toEntity(request);
         Categoria categoriaSalva = repository.save(categoria);

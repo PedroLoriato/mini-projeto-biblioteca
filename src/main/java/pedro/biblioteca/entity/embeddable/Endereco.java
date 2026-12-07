@@ -13,6 +13,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Endereco {
+
     @Column(name = "logradouro", nullable = false, length = 200)
     private String logradouro;
 

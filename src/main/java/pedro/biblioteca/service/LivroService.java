@@ -13,6 +13,7 @@ import pedro.biblioteca.entity.Categoria;
 import pedro.biblioteca.entity.Livro;
 import pedro.biblioteca.entity.enums.StatusEmprestimo;
 import pedro.biblioteca.exception.ConflitoException;
+import pedro.biblioteca.exception.NegocioException;
 import pedro.biblioteca.exception.RecursoNaoEncontradoException;
 import pedro.biblioteca.mapper.LivroMapper;
 import pedro.biblioteca.repository.AutorRepository;
@@ -21,7 +22,13 @@ import pedro.biblioteca.repository.EmprestimoRepository;
 import pedro.biblioteca.repository.LivroRepository;
 import pedro.biblioteca.specification.LivroSpecs;
 
-import java.util.*;
+import java.time.Clock;
+import java.time.Year;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -34,7 +41,9 @@ public class LivroService {
     private static final String RECURSO_CATEGORIA = "Categoria";
     private static final String RECURSO_AUTOR = "Autor";
 
-    private static final String MSG_ISBN_DUPLICADO = "Já existe um livro cadastrado com o ISBN %s";
+    private static final String MSG_ISBN_DUPLICADO = "Já existe um livro cadastrado com o ISBN %s.";
+    private static final String MSG_ANO_PUBLICACAO_FUTURO =
+            "O ano de publicação (%d) não pode ser maior que o ano atual (%d).";
     private static final String MSG_QUANTIDADE_TOTAL_INVALIDA =
             "A quantidade total não pode ser menor que os %d exemplares atualmente emprestados.";
     private static final String MSG_LIVRO_COM_EMPRESTIMOS_ATIVOS =
@@ -45,6 +54,7 @@ public class LivroService {
     private final AutorRepository autorRepository;
     private final EmprestimoRepository emprestimoRepository;
     private final LivroMapper mapper;
+    private final Clock clock;
 
     public Page<LivroResponse> listar(
             String titulo,
@@ -57,11 +67,13 @@ public class LivroService {
                 LivroSpecs.tituloContem(titulo),
                 LivroSpecs.autorContem(autor),
                 LivroSpecs.categoriaIgual(categoriaId),
-                LivroSpecs.apenasDisponiveis(disponivel)
+                LivroSpecs.disponivel(disponivel)
         );
 
-        return repository.findAll(filtro, pageable)
-                .map(mapper::toResponse);
+        Page<Livro> pagina = repository.findAll(filtro, pageable);
+        Map<Long, Livro> livrosComAutores = carregarAutoresDaPagina(pagina);
+
+        return pagina.map(livro -> mapper.toResponse(livrosComAutores.getOrDefault(livro.getId(), livro)));
     }
 
     public LivroResponse buscarPorId(Long id) {
@@ -70,6 +82,7 @@ public class LivroService {
 
     @Transactional
     public LivroResponse criar(LivroRequest request) {
+        validarAnoPublicacao(request.anoPublicacao());
         validarIsbnDisponivel(request.isbn());
 
         Livro novoLivro = montarNovoLivro(request);
@@ -95,6 +108,19 @@ public class LivroService {
         validarSemEmprestimosAtivos(id);
 
         repository.delete(livro);
+    }
+
+    private Map<Long, Livro> carregarAutoresDaPagina(Page<Livro> pagina) {
+        if (pagina.isEmpty()) {
+            return Map.of();
+        }
+
+        List<Long> ids = pagina.getContent().stream()
+                .map(Livro::getId)
+                .toList();
+
+        return repository.buscarComAutoresPorIds(ids).stream()
+                .collect(Collectors.toMap(Livro::getId, Function.identity()));
     }
 
     private Livro montarNovoLivro(LivroRequest request) {
@@ -147,8 +173,16 @@ public class LivroService {
     }
 
     private void validarAtualizacao(Livro livro, LivroRequest request, Integer emprestados) {
+        validarAnoPublicacao(request.anoPublicacao());
         validarIsbnDisponivelParaAtualizacao(livro.getId(), request.isbn());
         validarQuantidadeTotalMinima(request.quantidadeTotal(), emprestados);
+    }
+
+    private void validarAnoPublicacao(Integer anoPublicacao) {
+        Integer anoAtual = Year.now(clock).getValue();
+        if (anoPublicacao > anoAtual) {
+            throw new NegocioException(MSG_ANO_PUBLICACAO_FUTURO.formatted(anoPublicacao, anoAtual));
+        }
     }
 
     private void validarIsbnDisponivel(String isbn) {

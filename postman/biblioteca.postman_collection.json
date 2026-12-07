@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "biblioteca",
-    "_postman_id": "biblioteca-collection-v1",
-    "description": "Collection completa da API de Biblioteca com cenários de sucesso e erro (400, 404, 409, 422).",
+    "name": "Biblioteca do Campus - API REST",
+    "_postman_id": "biblioteca-collection-v2",
+    "description": "Collection completa da API de Empréstimos da Biblioteca do Campus (Spring Boot + Spring Data JPA + Flyway + H2) cobrindo Categorias, Autores, Livros, Leitores, Empréstimos e Relatórios, com paginação (PagedModel), filtros dinâmicos e cenários de sucesso e erro (400, 404, 409, 422 no padrão RFC 9457 ProblemDetail).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -13,6 +13,554 @@
     }
   ],
   "item": [
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "Criar categoria - 201 Created",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"nome\": \"Arquitetura de Software\",\n  \"descricao\": \"Livros sobre padrões arquiteturais e design de sistemas distribuídos\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/categorias/4"
+                }
+              ],
+              "body": "{\n  \"id\": 4,\n  \"nome\": \"Arquitetura de Software\",\n  \"descricao\": \"Livros sobre padrões arquiteturais e design de sistemas distribuídos\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Criar categoria - 400 Campos inválidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"nome\": \"\",\n  \"descricao\": \"\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Validação",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/categorias\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"nome\": \"O nome da categoria é obrigatório\",\n    \"descricao\": \"A descrição da categoria é obrigatória\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Criar categoria - 409 Nome duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"nome\": \"Engenharia de Software\",\n  \"descricao\": \"Categoria duplicada para teste\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict - Nome duplicado",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe uma categoria cadastrada com o nome 'Engenharia de Software'.\",\n  \"instance\": \"/categorias\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Listar categorias - 200 OK (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categorias?page=0&size=10&sort=nome,asc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,asc"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - PagedModel",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 2,\n      \"nome\": \"Banco de Dados\",\n      \"descricao\": \"Modelagem relacional, sistemas distribuídos de dados e persistência\"\n    },\n    {\n      \"id\": 1,\n      \"nome\": \"Engenharia de Software\",\n      \"descricao\": \"Boas práticas, arquitetura, refatoração e design de software\"\n    },\n    {\n      \"id\": 3,\n      \"nome\": \"Sistemas Computacionais\",\n      \"descricao\": \"Sistemas operacionais, redes e infraestrutura\"\n    }\n  ],\n  \"page\": {\n    \"size\": 10,\n    \"number\": 0,\n    \"totalElements\": 3,\n    \"totalPages\": 1\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Listar categorias - 400 Ordenação inválida",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categorias?sort=campoInexistente,asc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "campoInexistente,asc"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Ordenação inválida",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/ordenacao-invalida\",\n  \"title\": \"Ordenação inválida\",\n  \"status\": 400,\n  \"detail\": \"Propriedade de ordenação inválida: 'campoInexistente'.\",\n  \"instance\": \"/categorias\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Remover categoria - 204 No Content",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Remove uma categoria sem livros vinculados (ex.: categoria criada no POST /categorias com id 4).",
+            "url": {
+              "raw": "{{base_url}}/categorias/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "4"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            }
+          ]
+        },
+        {
+          "name": "Remover categoria - 404 Não encontrada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categorias/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "999"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Categoria 999 não encontrado\",\n  \"instance\": \"/categorias/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Remover categoria - 409 Com livros vinculados",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categorias/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "1"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict - Categoria com livros",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Não é possível remover a categoria 1 pois possui livros vinculados.\",\n  \"instance\": \"/categorias/1\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Autores",
+      "item": [
+        {
+          "name": "Criar autor - 201 Created (com nacionalidade)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/autores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"nome\": \"Eric Evans\",\n  \"nacionalidade\": \"Americana\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/autores/6"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"nome\": \"Eric Evans\",\n  \"nacionalidade\": \"Americana\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Criar autor - 201 Created (sem nacionalidade)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/autores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"nome\": \"Joshua Bloch\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/autores/7"
+                }
+              ],
+              "body": "{\n  \"id\": 7,\n  \"nome\": \"Joshua Bloch\",\n  \"nacionalidade\": null\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Criar autor - 400 Campos inválidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/autores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"nome\": \"\",\n  \"nacionalidade\": \"Nacionalidade extremamente longa que ultrapassa o limite máximo de sessenta caracteres\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Validação",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/autores\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"nome\": \"O nome do autor é obrigatório\",\n    \"nacionalidade\": \"A nacionalidade deve ter no máximo 60 caracteres\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Listar autores - 200 OK (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/autores?page=0&size=10&sort=nome,asc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "autores"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,asc"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - PagedModel",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 5,\n      \"nome\": \"Andrew S. Tanenbaum\",\n      \"nacionalidade\": \"Americana\"\n    },\n    {\n      \"id\": 3,\n      \"nome\": \"Kent Beck\",\n      \"nacionalidade\": \"Americana\"\n    },\n    {\n      \"id\": 2,\n      \"nome\": \"Martin Fowler\",\n      \"nacionalidade\": \"Britânica\"\n    },\n    {\n      \"id\": 4,\n      \"nome\": \"Martin Kleppmann\",\n      \"nacionalidade\": \"Alemã\"\n    },\n    {\n      \"id\": 1,\n      \"nome\": \"Robert C. Martin\",\n      \"nacionalidade\": \"Americana\"\n    }\n  ],\n  \"page\": {\n    \"size\": 10,\n    \"number\": 0,\n    \"totalElements\": 5,\n    \"totalPages\": 1\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Listar autores por nome - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/autores?nome=Martin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "autores"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "Martin"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Filtrado por nome",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 2,\n      \"nome\": \"Martin Fowler\",\n      \"nacionalidade\": \"Britânica\"\n    },\n    {\n      \"id\": 4,\n      \"nome\": \"Martin Kleppmann\",\n      \"nacionalidade\": \"Alemã\"\n    },\n    {\n      \"id\": 1,\n      \"nome\": \"Robert C. Martin\",\n      \"nacionalidade\": \"Americana\"\n    }\n  ],\n  \"page\": {\n    \"size\": 10,\n    \"number\": 0,\n    \"totalElements\": 3,\n    \"totalPages\": 1\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Livros",
       "item": [
@@ -42,7 +590,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"O Programador Pragmático\",\n  \"autor\": \"Andrew Hunt\",\n  \"isbn\": \"9780201616224\",\n  \"anoPublicacao\": 1999,\n  \"quantidadeTotal\": 3\n}"
+              "raw": "{\n  \"titulo\": \"Domain-Driven Design\",\n  \"isbn\": \"9780321125217\",\n  \"anoPublicacao\": 2003,\n  \"quantidadeTotal\": 3,\n  \"categoriaId\": 1,\n  \"autoresIds\": [2, 3]\n}"
             }
           },
           "response": [
@@ -54,9 +602,13 @@
                 {
                   "key": "Content-Type",
                   "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/livros/7"
                 }
               ],
-              "body": "{\n  \"id\": 4,\n  \"titulo\": \"O Programador Pragmático\",\n  \"autor\": \"Andrew Hunt\",\n  \"isbn\": \"9780201616224\",\n  \"anoPublicacao\": 1999,\n  \"quantidadeTotal\": 3,\n  \"quantidadeDisponivel\": 3\n}",
+              "body": "{\n  \"id\": 7,\n  \"titulo\": \"Domain-Driven Design\",\n  \"isbn\": \"9780321125217\",\n  \"anoPublicacao\": 2003,\n  \"categoria\": \"Engenharia de Software\",\n  \"autores\": [\n    \"Martin Fowler\",\n    \"Kent Beck\"\n  ],\n  \"quantidadeTotal\": 3,\n  \"quantidadeDisponivel\": 3,\n  \"criadoEm\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -87,7 +639,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"\",\n  \"autor\": \"\",\n  \"isbn\": \"123\",\n  \"anoPublicacao\": null,\n  \"quantidadeTotal\": -1\n}"
+              "raw": "{\n  \"titulo\": \"\",\n  \"isbn\": \"123\",\n  \"anoPublicacao\": 1200,\n  \"quantidadeTotal\": 0,\n  \"categoriaId\": null,\n  \"autoresIds\": []\n}"
             }
           },
           "response": [
@@ -101,7 +653,97 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos\",\n  \"erros\": {\n    \"titulo\": \"O título é obrigatório\",\n    \"autor\": \"O autor é obrigatório\",\n    \"isbn\": \"O ISBN deve conter exatamente 13 dígitos numéricos\",\n    \"anoPublicacao\": \"O ano de publicação é obrigatório\",\n    \"quantidadeTotal\": \"A quantidade total deve ser maior que zero\"\n  }\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/livros\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"titulo\": \"O título é obrigatório\",\n    \"isbn\": \"O ISBN deve conter exatamente 13 dígitos numéricos\",\n    \"anoPublicacao\": \"O ano de publicação deve ser a partir de 1450\",\n    \"quantidadeTotal\": \"A quantidade total deve ser maior que zero\",\n    \"categoriaId\": \"O ID da categoria é obrigatório\",\n    \"autoresIds\": \"O livro deve possuir ao menos um autor\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Criar livro - 404 Categoria inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"titulo\": \"Livro sem Categoria\",\n  \"isbn\": \"9780000000001\",\n  \"anoPublicacao\": 2020,\n  \"quantidadeTotal\": 2,\n  \"categoriaId\": 999,\n  \"autoresIds\": [1]\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "404 Not Found - Categoria",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Categoria 999 não encontrado\",\n  \"instance\": \"/livros\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Criar livro - 404 Autor inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"titulo\": \"Livro com Autor Inexistente\",\n  \"isbn\": \"9780000000002\",\n  \"anoPublicacao\": 2020,\n  \"quantidadeTotal\": 2,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1, 999]\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "404 Not Found - Autor",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Autor 999 não encontrado\",\n  \"instance\": \"/livros\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -132,12 +774,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"Código Limpo\",\n  \"autor\": \"Robert C. Martin\",\n  \"isbn\": \"9788576082675\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 2\n}"
+              "raw": "{\n  \"titulo\": \"Código Limpo\",\n  \"isbn\": \"9788576082675\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 2,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
             }
           },
           "response": [
             {
-              "name": "409 Conflict - ISBN já cadastrado",
+              "name": "409 Conflict - ISBN duplicado",
               "status": "Conflict",
               "code": 409,
               "header": [
@@ -146,13 +788,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um livro cadastrado com o ISBN 9788576082675.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um livro cadastrado com o ISBN 9788576082675.\",\n  \"instance\": \"/livros\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar livro - 422 Ano futuro",
+          "name": "Criar livro - 422 Ano de publicação futuro",
           "request": {
             "method": "POST",
             "header": [
@@ -177,13 +819,13 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"Livro do Futuro\",\n  \"autor\": \"Autor Futuro\",\n  \"isbn\": \"9781234567890\",\n  \"anoPublicacao\": 2099,\n  \"quantidadeTotal\": 1\n}"
+              "raw": "{\n  \"titulo\": \"Livro do Futuro\",\n  \"isbn\": \"9781234567890\",\n  \"anoPublicacao\": 2099,\n  \"quantidadeTotal\": 1,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
             }
           },
           "response": [
             {
-              "name": "422 Unprocessable Entity - Ano futuro",
-              "status": "Unprocessable Entity",
+              "name": "422 Unprocessable Content - Ano futuro",
+              "status": "Unprocessable Content",
               "code": 422,
               "header": [
                 {
@@ -191,29 +833,43 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/regra-negocio\",\n  \"title\": \"Regra de negócio violada\",\n  \"status\": 422,\n  \"detail\": \"O ano de publicação (2099) não pode ser maior que o ano atual.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/regra-negocio\",\n  \"title\": \"Regra de negócio violada\",\n  \"status\": 422,\n  \"detail\": \"O ano de publicação (2099) não pode ser maior que o ano atual (2026).\",\n  \"instance\": \"/livros\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Listar livros - 200 OK",
+          "name": "Listar livros - 200 OK (paginado)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/livros",
+              "raw": "{{base_url}}/livros?page=0&size=10&sort=titulo,asc",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "livros"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "titulo,asc"
+                }
               ]
             }
           },
           "response": [
             {
-              "name": "200 OK - Lista de livros",
+              "name": "200 OK - PagedModel",
               "status": "OK",
               "code": 200,
               "header": [
@@ -222,10 +878,33 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"titulo\": \"Código Limpo\",\n    \"autor\": \"Robert C. Martin\",\n    \"isbn\": \"9788576082675\",\n    \"anoPublicacao\": 2009,\n    \"quantidadeTotal\": 2,\n    \"quantidadeDisponivel\": 1\n  },\n  {\n    \"id\": 2,\n    \"titulo\": \"Arquitetura Limpa\",\n    \"autor\": \"Robert C. Martin\",\n    \"isbn\": \"9788550804606\",\n    \"anoPublicacao\": 2019,\n    \"quantidadeTotal\": 1,\n    \"quantidadeDisponivel\": 1\n  },\n  {\n    \"id\": 3,\n    \"titulo\": \"Domain-Driven Design\",\n    \"autor\": \"Eric Evans\",\n    \"isbn\": \"9788550800653\",\n    \"anoPublicacao\": 2016,\n    \"quantidadeTotal\": 3,\n    \"quantidadeDisponivel\": 3\n  }\n]",
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 2,\n      \"titulo\": \"Arquitetura Limpa: O Guia do Artesão para Estrutura e Design de Software\",\n      \"isbn\": \"9788550804606\",\n      \"anoPublicacao\": 2019,\n      \"categoria\": \"Engenharia de Software\",\n      \"autores\": [\"Robert C. Martin\"],\n      \"quantidadeTotal\": 3,\n      \"quantidadeDisponivel\": 3,\n      \"criadoEm\": \"2026-04-20T12:00:00Z\"\n    },\n    {\n      \"id\": 1,\n      \"titulo\": \"Código Limpo: Habilidades Práticas do Agile Software\",\n      \"isbn\": \"9788576082675\",\n      \"anoPublicacao\": 2009,\n      \"categoria\": \"Engenharia de Software\",\n      \"autores\": [\"Robert C. Martin\"],\n      \"quantidadeTotal\": 4,\n      \"quantidadeDisponivel\": 3,\n      \"criadoEm\": \"2026-04-20T12:00:00Z\"\n    }\n  ],\n  \"page\": {\n    \"size\": 10,\n    \"number\": 0,\n    \"totalElements\": 6,\n    \"totalPages\": 1\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
+        },
+        {
+          "name": "Listar livros por título - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/livros?titulo=Limpa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "titulo",
+                  "value": "Limpa"
+                }
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Listar livros por autor - 200 OK",
@@ -233,7 +912,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/livros?autor=Robert C. Martin",
+              "raw": "{{base_url}}/livros?autor=Martin",
               "host": [
                 "{{base_url}}"
               ],
@@ -243,29 +922,38 @@
               "query": [
                 {
                   "key": "autor",
-                  "value": "Robert C. Martin"
+                  "value": "Martin"
                 }
               ]
             }
           },
-          "response": [
-            {
-              "name": "200 OK - Filtrado por autor",
-              "status": "OK",
-              "code": 200,
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"titulo\": \"Código Limpo\",\n    \"autor\": \"Robert C. Martin\",\n    \"isbn\": \"9788576082675\",\n    \"anoPublicacao\": 2009,\n    \"quantidadeTotal\": 2,\n    \"quantidadeDisponivel\": 1\n  },\n  {\n    \"id\": 2,\n    \"titulo\": \"Arquitetura Limpa\",\n    \"autor\": \"Robert C. Martin\",\n    \"isbn\": \"9788550804606\",\n    \"anoPublicacao\": 2019,\n    \"quantidadeTotal\": 1,\n    \"quantidadeDisponivel\": 1\n  }\n]",
-              "_postman_previewlanguage": "json"
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Listar livros disponíveis - 200 OK",
+          "name": "Listar livros por categoria - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/livros?categoriaId=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "categoriaId",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar livros disponíveis (disponivel=true) - 200 OK",
           "request": {
             "method": "GET",
             "header": [],
@@ -285,18 +973,111 @@
               ]
             }
           },
+          "response": []
+        },
+        {
+          "name": "Listar livros indisponíveis (disponivel=false) - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/livros?disponivel=false",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "disponivel",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar livros com filtros combinados - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/livros?titulo=Código&autor=Robert&categoriaId=1&disponivel=true&page=0&size=5&sort=anoPublicacao,desc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "titulo",
+                  "value": "Código"
+                },
+                {
+                  "key": "autor",
+                  "value": "Robert"
+                },
+                {
+                  "key": "categoriaId",
+                  "value": "1"
+                },
+                {
+                  "key": "disponivel",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "anoPublicacao,desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar livros - 400 Parâmetro inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/livros?categoriaId=abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "categoriaId",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
           "response": [
             {
-              "name": "200 OK - Apenas disponíveis",
-              "status": "OK",
-              "code": 200,
+              "name": "400 Bad Request - TypeMismatch",
+              "status": "Bad Request",
+              "code": 400,
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/problem+json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 2,\n    \"titulo\": \"Arquitetura Limpa\",\n    \"autor\": \"Robert C. Martin\",\n    \"isbn\": \"9788550804606\",\n    \"anoPublicacao\": 2019,\n    \"quantidadeTotal\": 1,\n    \"quantidadeDisponivel\": 1\n  },\n  {\n    \"id\": 3,\n    \"titulo\": \"Domain-Driven Design\",\n    \"autor\": \"Eric Evans\",\n    \"isbn\": \"9788550800653\",\n    \"anoPublicacao\": 2016,\n    \"quantidadeTotal\": 3,\n    \"quantidadeDisponivel\": 3\n  }\n]",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/parametro-invalido\",\n  \"title\": \"Parâmetro inválido\",\n  \"status\": 400,\n  \"detail\": \"Valor inválido 'abc' para o parâmetro 'categoriaId'.\",\n  \"instance\": \"/livros\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -307,13 +1088,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/livros/1",
+              "raw": "{{base_url}}/livros/3",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "livros",
-                "1"
+                "3"
               ]
             }
           },
@@ -328,7 +1109,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"titulo\": \"Código Limpo\",\n  \"autor\": \"Robert C. Martin\",\n  \"isbn\": \"9788576082675\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 2,\n  \"quantidadeDisponivel\": 1\n}",
+              "body": "{\n  \"id\": 3,\n  \"titulo\": \"Refatoração: Aperfeiçoando o Design de Códigos Existentes\",\n  \"isbn\": \"9788575227244\",\n  \"anoPublicacao\": 2020,\n  \"categoria\": \"Engenharia de Software\",\n  \"autores\": [\n    \"Martin Fowler\",\n    \"Kent Beck\"\n  ],\n  \"quantidadeTotal\": 2,\n  \"quantidadeDisponivel\": 1,\n  \"criadoEm\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -360,7 +1141,39 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro 999 não encontrado\",\n  \"instance\": \"/livros/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Buscar livro por ID - 400 ID inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/livros/abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros",
+                "abc"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - ID inválido",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/parametro-invalido\",\n  \"title\": \"Parâmetro inválido\",\n  \"status\": 400,\n  \"detail\": \"Valor inválido 'abc' para o parâmetro 'id'.\",\n  \"instance\": \"/livros/abc\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -376,13 +1189,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/livros/3",
+              "raw": "{{base_url}}/livros/2",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "livros",
-                "3"
+                "2"
               ]
             },
             "body": {
@@ -392,7 +1205,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"Domain-Driven Design\",\n  \"autor\": \"Eric Evans\",\n  \"isbn\": \"9788550800653\",\n  \"anoPublicacao\": 2016,\n  \"quantidadeTotal\": 5\n}"
+              "raw": "{\n  \"titulo\": \"Arquitetura Limpa (Edição Revisada)\",\n  \"isbn\": \"9788550804606\",\n  \"anoPublicacao\": 2019,\n  \"quantidadeTotal\": 5,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
             }
           },
           "response": [
@@ -406,7 +1219,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 3,\n  \"titulo\": \"Domain-Driven Design\",\n  \"autor\": \"Eric Evans\",\n  \"isbn\": \"9788550800653\",\n  \"anoPublicacao\": 2016,\n  \"quantidadeTotal\": 5,\n  \"quantidadeDisponivel\": 5\n}",
+              "body": "{\n  \"id\": 2,\n  \"titulo\": \"Arquitetura Limpa (Edição Revisada)\",\n  \"isbn\": \"9788550804606\",\n  \"anoPublicacao\": 2019,\n  \"categoria\": \"Engenharia de Software\",\n  \"autores\": [\"Robert C. Martin\"],\n  \"quantidadeTotal\": 5,\n  \"quantidadeDisponivel\": 5,\n  \"criadoEm\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -438,7 +1251,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"\",\n  \"autor\": \"Robert C. Martin\",\n  \"isbn\": \"ISBN-INVALIDO\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 2\n}"
+              "raw": "{\n  \"titulo\": \"\",\n  \"isbn\": \"ISBN-INVALIDO\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 2,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
             }
           },
           "response": [
@@ -452,13 +1265,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos\",\n  \"erros\": {\n    \"titulo\": \"O título é obrigatório\",\n    \"isbn\": \"O ISBN deve conter exatamente 13 dígitos numéricos\"\n  }\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/livros/1\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"titulo\": \"O título é obrigatório\",\n    \"isbn\": \"O ISBN deve conter exatamente 13 dígitos numéricos\"\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Atualizar livro - 404 Não encontrado",
+          "name": "Atualizar livro - 404 Livro não encontrado",
           "request": {
             "method": "PUT",
             "header": [
@@ -484,7 +1297,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"Livro Inexistente\",\n  \"autor\": \"Autor\",\n  \"isbn\": \"9781111111111\",\n  \"anoPublicacao\": 2020,\n  \"quantidadeTotal\": 1\n}"
+              "raw": "{\n  \"titulo\": \"Livro Inexistente\",\n  \"isbn\": \"9781111111111\",\n  \"anoPublicacao\": 2020,\n  \"quantidadeTotal\": 1,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
             }
           },
           "response": [
@@ -498,7 +1311,99 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro 999 não encontrado\",\n  \"instance\": \"/livros/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar livro - 404 Categoria inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros",
+                "2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"titulo\": \"Arquitetura Limpa\",\n  \"isbn\": \"9788550804606\",\n  \"anoPublicacao\": 2019,\n  \"quantidadeTotal\": 3,\n  \"categoriaId\": 999,\n  \"autoresIds\": [1]\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "404 Not Found - Categoria",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Categoria 999 não encontrado\",\n  \"instance\": \"/livros/2\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar livro - 404 Autor inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros",
+                "2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"titulo\": \"Arquitetura Limpa\",\n  \"isbn\": \"9788550804606\",\n  \"anoPublicacao\": 2019,\n  \"quantidadeTotal\": 3,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1, 999]\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "404 Not Found - Autor",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Autor 999 não encontrado\",\n  \"instance\": \"/livros/2\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -530,12 +1435,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"Código Limpo\",\n  \"autor\": \"Robert C. Martin\",\n  \"isbn\": \"9788550804606\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 2\n}"
+              "raw": "{\n  \"titulo\": \"Código Limpo\",\n  \"isbn\": \"9788550804606\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 4,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
             }
           },
           "response": [
             {
-              "name": "409 Conflict - ISBN pertence a outro livro",
+              "name": "409 Conflict - ISBN duplicado",
               "status": "Conflict",
               "code": 409,
               "header": [
@@ -544,13 +1449,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um livro cadastrado com o ISBN 9788550804606.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um livro cadastrado com o ISBN 9788550804606.\",\n  \"instance\": \"/livros/1\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Atualizar livro - 422 Ano futuro",
+          "name": "Atualizar livro - 409 Quantidade total menor que emprestados",
           "request": {
             "method": "PUT",
             "header": [
@@ -559,6 +1464,7 @@
                 "value": "application/json"
               }
             ],
+            "description": "Testa a regra que impede reduzir quantidadeTotal abaixo do número de exemplares atualmente emprestados. Para reproduzir, realize ao menos um novo empréstimo do livro 1 (totalizando 2 ativos) antes de executar esta requisição com quantidadeTotal = 1.",
             "url": {
               "raw": "{{base_url}}/livros/1",
               "host": [
@@ -576,13 +1482,59 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"titulo\": \"Código Limpo\",\n  \"autor\": \"Robert C. Martin\",\n  \"isbn\": \"9788576082675\",\n  \"anoPublicacao\": 2099,\n  \"quantidadeTotal\": 2\n}"
+              "raw": "{\n  \"titulo\": \"Código Limpo\",\n  \"isbn\": \"9788576082675\",\n  \"anoPublicacao\": 2009,\n  \"quantidadeTotal\": 1,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
             }
           },
           "response": [
             {
-              "name": "422 Unprocessable Entity - Ano futuro",
-              "status": "Unprocessable Entity",
+              "name": "409 Conflict - Estoque insuficiente para ativos",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"A quantidade total não pode ser menor que os 2 exemplares atualmente emprestados.\",\n  \"instance\": \"/livros/1\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar livro - 422 Ano de publicação futuro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "livros",
+                "2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"titulo\": \"Arquitetura Limpa\",\n  \"isbn\": \"9788550804606\",\n  \"anoPublicacao\": 2099,\n  \"quantidadeTotal\": 3,\n  \"categoriaId\": 1,\n  \"autoresIds\": [1]\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "422 Unprocessable Content - Ano futuro",
+              "status": "Unprocessable Content",
               "code": 422,
               "header": [
                 {
@@ -590,7 +1542,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/regra-negocio\",\n  \"title\": \"Regra de negócio violada\",\n  \"status\": 422,\n  \"detail\": \"O ano de publicação (2099) não pode ser maior que o ano atual.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/regra-negocio\",\n  \"title\": \"Regra de negócio violada\",\n  \"status\": 422,\n  \"detail\": \"O ano de publicação (2099) não pode ser maior que o ano atual (2026).\",\n  \"instance\": \"/livros/2\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -600,14 +1552,15 @@
           "request": {
             "method": "DELETE",
             "header": [],
+            "description": "Remove um livro sem empréstimos ativos (ex.: livro 5 dos dados iniciais).",
             "url": {
-              "raw": "{{base_url}}/livros/3",
+              "raw": "{{base_url}}/livros/5",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "livros",
-                "3"
+                "5"
               ]
             }
           },
@@ -649,7 +1602,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro 999 não encontrado\",\n  \"instance\": \"/livros/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -681,7 +1634,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Não é possível remover o livro 1 pois possui empréstimos ativos.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Não é possível remover o livro 1 pois possui empréstimos ativos.\",\n  \"instance\": \"/livros/1\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -717,7 +1670,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"João Silva\",\n  \"email\": \"joao.silva@ifes.edu.br\",\n  \"tipo\": \"ALUNO\"\n}"
+              "raw": "{\n  \"nome\": \"João Silva\",\n  \"email\": \"joao.silva@estudante.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Av. Vitória, 1729\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29040780\"\n  }\n}"
             }
           },
           "response": [
@@ -729,15 +1682,19 @@
                 {
                   "key": "Content-Type",
                   "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/leitores/5"
                 }
               ],
-              "body": "{\n  \"id\": 3,\n  \"nome\": \"João Silva\",\n  \"email\": \"joao.silva@ifes.edu.br\",\n  \"tipo\": \"ALUNO\"\n}",
+              "body": "{\n  \"id\": 5,\n  \"nome\": \"João Silva\",\n  \"email\": \"joao.silva@estudante.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Av. Vitória, 1729\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29040780\"\n  },\n  \"criadoEm\": \"2026-04-20T12:00:00Z\",\n  \"ativo\": true\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar leitor - 400 Campos inválidos",
+          "name": "Criar leitor - 400 Campos inválidos (e endereço)",
           "request": {
             "method": "POST",
             "header": [
@@ -762,7 +1719,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"\",\n  \"email\": \"email-invalido\",\n  \"tipo\": null\n}"
+              "raw": "{\n  \"nome\": \"\",\n  \"email\": \"email-invalido\",\n  \"tipo\": null,\n  \"endereco\": {\n    \"logradouro\": \"\",\n    \"cidade\": \"\",\n    \"uf\": \"es\",\n    \"cep\": \"29040-780\"\n  }\n}"
             }
           },
           "response": [
@@ -776,7 +1733,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos\",\n  \"erros\": {\n    \"nome\": \"O nome é obrigatório\",\n    \"email\": \"O e-mail deve ter um formato válido\",\n    \"tipo\": \"O tipo de leitor é obrigatório (ALUNO ou PROFESSOR)\"\n  }\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/leitores\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"nome\": \"O nome é obrigatório\",\n    \"email\": \"O e-mail deve ter um formato válido\",\n    \"tipo\": \"O tipo de leitor é obrigatório (ALUNO ou PROFESSOR)\",\n    \"endereco.logradouro\": \"O logradouro é obrigatório\",\n    \"endereco.cidade\": \"A cidade é obrigatória\",\n    \"endereco.uf\": \"A UF deve conter exatamente 2 letras maiúsculas\",\n    \"endereco.cep\": \"O CEP deve conter exatamente 8 dígitos numéricos\"\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -807,12 +1764,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"João Silva\",\n  \"email\": \"joao.silva@ifes.edu.br\",\n  \"tipo\": \"INVALIDO\"\n}"
+              "raw": "{\n  \"nome\": \"Visitante Teste\",\n  \"email\": \"visitante@campus.edu.br\",\n  \"tipo\": \"VISITANTE\",\n  \"endereco\": {\n    \"logradouro\": \"Rua Teste, 10\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29000000\"\n  }\n}"
             }
           },
           "response": [
             {
-              "name": "400 Bad Request - Tipo inválido",
+              "name": "400 Bad Request - JSON malformado",
               "status": "Bad Request",
               "code": 400,
               "header": [
@@ -821,7 +1778,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/requisicao-malformada\",\n  \"title\": \"Requisição malformada\",\n  \"status\": 400,\n  \"detail\": \"Corpo da requisição inválido ou valor não permitido (ex.: tipo de leitor deve ser ALUNO ou PROFESSOR).\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/requisicao-malformada\",\n  \"title\": \"Requisição malformada\",\n  \"status\": 400,\n  \"detail\": \"O corpo da requisição está ilegível, malformado ou contém valor incompatível com o tipo esperado.\",\n  \"instance\": \"/leitores\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -852,12 +1809,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@ifes.edu.br\",\n  \"tipo\": \"ALUNO\"\n}"
+              "raw": "{\n  \"nome\": \"Ana Duplicada\",\n  \"email\": \"ana.souza@estudante.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Acácias, 120\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29010100\"\n  }\n}"
             }
           },
           "response": [
             {
-              "name": "409 Conflict - E-mail já cadastrado",
+              "name": "409 Conflict - E-mail duplicado",
               "status": "Conflict",
               "code": 409,
               "header": [
@@ -866,29 +1823,43 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um leitor cadastrado com o e-mail ana.souza@ifes.edu.br\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um leitor cadastrado com o e-mail ana.souza@estudante.edu.br.\",\n  \"instance\": \"/leitores\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Listar leitores - 200 OK",
+          "name": "Listar leitores - 200 OK (paginado)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/leitores",
+              "raw": "{{base_url}}/leitores?page=0&size=10&sort=nome,asc",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "leitores"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,asc"
+                }
               ]
             }
           },
           "response": [
             {
-              "name": "200 OK - Lista de leitores",
+              "name": "200 OK - PagedModel",
               "status": "OK",
               "code": 200,
               "header": [
@@ -897,13 +1868,36 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"nome\": \"Ana Souza\",\n    \"email\": \"ana.souza@ifes.edu.br\",\n    \"tipo\": \"ALUNO\"\n  },\n  {\n    \"id\": 2,\n    \"nome\": \"Carlos Mendes\",\n    \"email\": \"carlos.mendes@ifes.edu.br\",\n    \"tipo\": \"PROFESSOR\"\n  }\n]",
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 1,\n      \"nome\": \"Ana Clara Souza\",\n      \"email\": \"ana.souza@estudante.edu.br\",\n      \"tipo\": \"ALUNO\",\n      \"endereco\": {\n        \"logradouro\": \"Rua das Acácias, 120\",\n        \"cidade\": \"Vitória\",\n        \"uf\": \"ES\",\n        \"cep\": \"29010100\"\n      },\n      \"criadoEm\": \"2026-04-20T12:00:00Z\",\n      \"ativo\": true\n    }\n  ],\n  \"page\": {\n    \"size\": 10,\n    \"number\": 0,\n    \"totalElements\": 4,\n    \"totalPages\": 1\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Listar leitores por tipo - 200 OK",
+          "name": "Listar leitores por nome - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leitores?nome=Ana",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "Ana"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar leitores por tipo (PROFESSOR) - 200 OK",
           "request": {
             "method": "GET",
             "header": [],
@@ -923,18 +1917,130 @@
               ]
             }
           },
+          "response": []
+        },
+        {
+          "name": "Listar leitores ativos (ativo=true) - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leitores?ativo=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores"
+              ],
+              "query": [
+                {
+                  "key": "ativo",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar leitores inativos (ativo=false) - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leitores?ativo=false",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores"
+              ],
+              "query": [
+                {
+                  "key": "ativo",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar leitores com filtros combinados - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leitores?nome=Carlos&tipo=PROFESSOR&ativo=true&page=0&size=10&sort=nome,asc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "Carlos"
+                },
+                {
+                  "key": "tipo",
+                  "value": "PROFESSOR"
+                },
+                {
+                  "key": "ativo",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar leitores - 400 Tipo inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leitores?tipo=INVALIDO",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "INVALIDO"
+                }
+              ]
+            }
+          },
           "response": [
             {
-              "name": "200 OK - Filtrado por tipo PROFESSOR",
-              "status": "OK",
-              "code": 200,
+              "name": "400 Bad Request - Enum inválido",
+              "status": "Bad Request",
+              "code": 400,
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/problem+json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 2,\n    \"nome\": \"Carlos Mendes\",\n    \"email\": \"carlos.mendes@ifes.edu.br\",\n    \"tipo\": \"PROFESSOR\"\n  }\n]",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/parametro-invalido\",\n  \"title\": \"Parâmetro inválido\",\n  \"status\": 400,\n  \"detail\": \"Valor inválido 'INVALIDO' para o parâmetro 'tipo'. Valores aceitos: [ALUNO, PROFESSOR].\",\n  \"instance\": \"/leitores\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -955,21 +2061,7 @@
               ]
             }
           },
-          "response": [
-            {
-              "name": "200 OK",
-              "status": "OK",
-              "code": 200,
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@ifes.edu.br\",\n  \"tipo\": \"ALUNO\"\n}",
-              "_postman_previewlanguage": "json"
-            }
-          ]
+          "response": []
         },
         {
           "name": "Buscar leitor por ID - 404 Não encontrado",
@@ -998,7 +2090,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor 999 não encontrado\",\n  \"instance\": \"/leitores/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1014,13 +2106,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/leitores/2",
+              "raw": "{{base_url}}/leitores/4",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "leitores",
-                "2"
+                "4"
               ]
             },
             "body": {
@@ -1030,7 +2122,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"Carlos Mendes\",\n  \"email\": \"carlos.mendes@ifes.edu.br\",\n  \"tipo\": \"PROFESSOR\"\n}"
+              "raw": "{\n  \"nome\": \"Profa. Mariana Costa Ribeiro Atualizada\",\n  \"email\": \"mariana.ribeiro@docente.edu.br\",\n  \"tipo\": \"PROFESSOR\",\n  \"endereco\": {\n    \"logradouro\": \"Av. Nossa Senhora da Penha, 1200\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29055131\"\n  }\n}"
             }
           },
           "response": [
@@ -1044,7 +2136,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"nome\": \"Carlos Mendes\",\n  \"email\": \"carlos.mendes@ifes.edu.br\",\n  \"tipo\": \"PROFESSOR\"\n}",
+              "body": "{\n  \"id\": 4,\n  \"nome\": \"Profa. Mariana Costa Ribeiro Atualizada\",\n  \"email\": \"mariana.ribeiro@docente.edu.br\",\n  \"tipo\": \"PROFESSOR\",\n  \"endereco\": {\n    \"logradouro\": \"Av. Nossa Senhora da Penha, 1200\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29055131\"\n  },\n  \"criadoEm\": \"2026-04-20T12:00:00Z\",\n  \"ativo\": true\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1060,13 +2152,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/leitores/1",
+              "raw": "{{base_url}}/leitores/4",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "leitores",
-                "1"
+                "4"
               ]
             },
             "body": {
@@ -1076,7 +2168,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"\",\n  \"email\": \"nao-e-email\",\n  \"tipo\": \"ALUNO\"\n}"
+              "raw": "{\n  \"nome\": \"\",\n  \"email\": \"email-invalido\",\n  \"tipo\": \"PROFESSOR\",\n  \"endereco\": null\n}"
             }
           },
           "response": [
@@ -1090,7 +2182,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos\",\n  \"erros\": {\n    \"nome\": \"O nome é obrigatório\",\n    \"email\": \"O e-mail deve ter um formato válido\"\n  }\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/leitores/4\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"nome\": \"O nome é obrigatório\",\n    \"email\": \"O e-mail deve ter um formato válido\",\n    \"endereco\": \"O endereço é obrigatório\"\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1122,7 +2214,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"Leitor Inexistente\",\n  \"email\": \"inexistente@ifes.edu.br\",\n  \"tipo\": \"ALUNO\"\n}"
+              "raw": "{\n  \"nome\": \"Leitor Inexistente\",\n  \"email\": \"inexistente@campus.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua X, 1\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29000000\"\n  }\n}"
             }
           },
           "response": [
@@ -1136,7 +2228,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor 999 não encontrado\",\n  \"instance\": \"/leitores/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1152,13 +2244,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/leitores/1",
+              "raw": "{{base_url}}/leitores/4",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "leitores",
-                "1"
+                "4"
               ]
             },
             "body": {
@@ -1168,12 +2260,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"carlos.mendes@ifes.edu.br\",\n  \"tipo\": \"ALUNO\"\n}"
+              "raw": "{\n  \"nome\": \"Profa. Mariana Costa Ribeiro\",\n  \"email\": \"ana.souza@estudante.edu.br\",\n  \"tipo\": \"PROFESSOR\",\n  \"endereco\": {\n    \"logradouro\": \"Av. Nossa Senhora da Penha, 850\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29055131\"\n  }\n}"
             }
           },
           "response": [
             {
-              "name": "409 Conflict - E-mail pertence a outro leitor",
+              "name": "409 Conflict - E-mail duplicado",
               "status": "Conflict",
               "code": 409,
               "header": [
@@ -1182,7 +2274,181 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um leitor cadastrado com o e-mail carlos.mendes@ifes.edu.br\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Já existe um leitor cadastrado com o e-mail ana.souza@estudante.edu.br.\",\n  \"instance\": \"/leitores/4\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Inativar leitor (PATCH) - 204 No Content",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/leitores/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores",
+                "4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ativo\": false\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            }
+          ]
+        },
+        {
+          "name": "Reativar leitor (PATCH) - 204 No Content",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/leitores/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores",
+                "4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ativo\": true\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar status leitor (PATCH) - 400 Campo ativo nulo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/leitores/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores",
+                "4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ativo\": null\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Validação",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/leitores/4\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"ativo\": \"O campo 'ativo' é obrigatório\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar status leitor (PATCH) - 404 Não encontrado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/leitores/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leitores",
+                "999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ativo\": false\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor 999 não encontrado\",\n  \"instance\": \"/leitores/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1192,14 +2458,15 @@
           "request": {
             "method": "DELETE",
             "header": [],
+            "description": "Remove um leitor sem empréstimos ativos (ex.: leitor 4 dos dados iniciais, se não houver empréstimo criado para ela).",
             "url": {
-              "raw": "{{base_url}}/leitores/2",
+              "raw": "{{base_url}}/leitores/4",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "leitores",
-                "2"
+                "4"
               ]
             }
           },
@@ -1241,7 +2508,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor 999 não encontrado\",\n  \"instance\": \"/leitores/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1273,7 +2540,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Não é possível remover o leitor 1 pois possui empréstimos ativos.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Não é possível remover o leitor 1 pois possui empréstimos ativos.\",\n  \"instance\": \"/leitores/1\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1284,7 +2551,7 @@
       "name": "Empréstimos",
       "item": [
         {
-          "name": "Criar empréstimo - 201 Created",
+          "name": "Realizar empréstimo - 201 Created",
           "request": {
             "method": "POST",
             "header": [
@@ -1309,7 +2576,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"livroId\": 2,\n  \"leitorId\": 2\n}"
+              "raw": "{\n  \"livroId\": 2,\n  \"leitorId\": 4\n}"
             }
           },
           "response": [
@@ -1321,15 +2588,19 @@
                 {
                   "key": "Content-Type",
                   "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/emprestimos/4"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"livroId\": 2,\n  \"titulo\": \"Arquitetura Limpa\",\n  \"leitorId\": 2,\n  \"leitor\": \"Carlos Mendes\",\n  \"dataEmprestimo\": \"2026-11-18\",\n  \"dataPrevistaDevolucao\": \"2026-12-02\",\n  \"dataDevolucao\": null,\n  \"multa\": 0.00\n}",
+              "body": "{\n  \"id\": 4,\n  \"livroId\": 2,\n  \"titulo\": \"Arquitetura Limpa: O Guia do Artesão para Estrutura e Design de Software\",\n  \"leitorId\": 4,\n  \"leitor\": \"Profa. Mariana Costa Ribeiro\",\n  \"dataEmprestimo\": \"2026-04-20T12:00:00Z\",\n  \"dataPrevistaDevolucao\": \"2026-05-04T12:00:00Z\",\n  \"dataDevolucao\": null,\n  \"multa\": 0.00,\n  \"status\": \"ATIVO\",\n  \"atrasado\": false\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar empréstimo - 400 Campos inválidos",
+          "name": "Realizar empréstimo - 400 Campos inválidos",
           "request": {
             "method": "POST",
             "header": [
@@ -1354,7 +2625,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"livroId\": null,\n  \"leitorId\": null\n}"
+              "raw": "{\n  \"livroId\": null,\n  \"leitorId\": 0\n}"
             }
           },
           "response": [
@@ -1368,13 +2639,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos\",\n  \"erros\": {\n    \"livroId\": \"O ID do livro é obrigatório\",\n    \"leitorId\": \"O ID do leitor é obrigatório\"\n  }\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/validacao\",\n  \"title\": \"Erro de validação\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais campos estão inválidos.\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"livroId\": \"O ID do livro é obrigatório\",\n    \"leitorId\": \"O ID do leitor deve ser maior que zero\"\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar empréstimo - 404 Livro não encontrado",
+          "name": "Realizar empréstimo - 404 Livro não encontrado",
           "request": {
             "method": "POST",
             "header": [
@@ -1399,12 +2670,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"livroId\": 999,\n  \"leitorId\": 2\n}"
+              "raw": "{\n  \"livroId\": 999,\n  \"leitorId\": 4\n}"
             }
           },
           "response": [
             {
-              "name": "404 Not Found - Livro inexistente",
+              "name": "404 Not Found - Livro",
               "status": "Not Found",
               "code": 404,
               "header": [
@@ -1413,13 +2684,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Livro 999 não encontrado\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar empréstimo - 404 Leitor não encontrado",
+          "name": "Realizar empréstimo - 404 Leitor não encontrado",
           "request": {
             "method": "POST",
             "header": [
@@ -1449,7 +2720,7 @@
           },
           "response": [
             {
-              "name": "404 Not Found - Leitor inexistente",
+              "name": "404 Not Found - Leitor",
               "status": "Not Found",
               "code": 404,
               "header": [
@@ -1458,13 +2729,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Leitor 999 não encontrado\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar empréstimo - 409 Sem exemplares disponíveis",
+          "name": "Realizar empréstimo - 409 Leitor inativo",
           "request": {
             "method": "POST",
             "header": [
@@ -1473,6 +2744,7 @@
                 "value": "application/json"
               }
             ],
+            "description": "Inative o leitor 4 via PATCH /leitores/4 ({\"ativo\": false}) antes de executar esta requisição.",
             "url": {
               "raw": "{{base_url}}/emprestimos",
               "host": [
@@ -1489,7 +2761,53 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"livroId\": 2,\n  \"leitorId\": 2\n}"
+              "raw": "{\n  \"livroId\": 2,\n  \"leitorId\": 4\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict - Leitor inativo",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O leitor Profa. Mariana Costa Ribeiro está inativo e não pode realizar empréstimos.\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Realizar empréstimo - 409 Livro sem exemplares disponíveis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "O livro 6 inicia com apenas 1 exemplar disponível. Execute este endpoint uma vez para emprestar o único exemplar e execute novamente para validar o erro 409.",
+            "url": {
+              "raw": "{{base_url}}/emprestimos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"livroId\": 6,\n  \"leitorId\": 3\n}"
             }
           },
           "response": [
@@ -1503,13 +2821,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"Não há exemplares disponíveis para o livro 'Arquitetura Limpa'.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O livro 'Patterns of Enterprise Application Architecture' não possui exemplares disponíveis para empréstimo.\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar empréstimo - 409 Leitor com empréstimo em atraso",
+          "name": "Realizar empréstimo - 409 Leitor com empréstimo em atraso",
           "request": {
             "method": "POST",
             "header": [
@@ -1518,6 +2836,7 @@
                 "value": "application/json"
               }
             ],
+            "description": "Nos dados iniciais (V2), a leitora 1 (Ana Clara Souza) possui o empréstimo #1 ativo e em atraso.",
             "url": {
               "raw": "{{base_url}}/emprestimos",
               "host": [
@@ -1534,12 +2853,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"livroId\": 3,\n  \"leitorId\": 1\n}"
+              "raw": "{\n  \"livroId\": 2,\n  \"leitorId\": 1\n}"
             }
           },
           "response": [
             {
-              "name": "409 Conflict - Leitor com empréstimo em atraso",
+              "name": "409 Conflict - Leitor com atraso",
               "status": "Conflict",
               "code": 409,
               "header": [
@@ -1548,13 +2867,13 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O leitor possui empréstimo em atraso e não pode realizar novo empréstimo.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O leitor Ana Clara Souza possui empréstimo em atraso e não pode realizar novos empréstimos.\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Criar empréstimo - 409 Limite de empréstimos atingido",
+          "name": "Realizar empréstimo - 409 Limite de empréstimos atingido",
           "request": {
             "method": "POST",
             "header": [
@@ -1563,6 +2882,7 @@
                 "value": "application/json"
               }
             ],
+            "description": "ALUNO tem limite de 3 empréstimos ativos (RN05). Realize 3 empréstimos para o leitor 2 (Lucas Mendes Oliveira) e execute esta 4ª tentativa para validar o erro 409.",
             "url": {
               "raw": "{{base_url}}/emprestimos",
               "host": [
@@ -1579,12 +2899,12 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n  \"livroId\": 3,\n  \"leitorId\": 2\n}"
+              "raw": "{\n  \"livroId\": 4,\n  \"leitorId\": 2\n}"
             }
           },
           "response": [
             {
-              "name": "409 Conflict - Limite de empréstimos atingido",
+              "name": "409 Conflict - Limite atingido",
               "status": "Conflict",
               "code": 409,
               "header": [
@@ -1593,29 +2913,43 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O leitor atingiu o limite máximo de 5 empréstimos ativos.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O leitor atingiu o limite máximo de 3 empréstimos ativos.\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Listar empréstimos - 200 OK",
+          "name": "Listar empréstimos - 200 OK (paginado)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/emprestimos",
+              "raw": "{{base_url}}/emprestimos?page=0&size=10&sort=dataEmprestimo,desc",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "dataEmprestimo,desc"
+                }
               ]
             }
           },
           "response": [
             {
-              "name": "200 OK - Lista de empréstimos",
+              "name": "200 OK - PagedModel",
               "status": "OK",
               "code": 200,
               "header": [
@@ -1624,7 +2958,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"livroId\": 1,\n    \"titulo\": \"Código Limpo\",\n    \"leitorId\": 1,\n    \"leitor\": \"Ana Souza\",\n    \"dataEmprestimo\": \"2026-11-08\",\n    \"dataPrevistaDevolucao\": \"2026-11-15\",\n    \"dataDevolucao\": null,\n    \"multa\": 0.00\n  }\n]",
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 3,\n      \"livroId\": 3,\n      \"titulo\": \"Refatoração: Aperfeiçoando o Design de Códigos Existentes\",\n      \"leitorId\": 3,\n      \"leitor\": \"Prof. Carlos Eduardo Lima\",\n      \"dataEmprestimo\": \"2026-04-17T12:00:00Z\",\n      \"dataPrevistaDevolucao\": \"2026-05-01T12:00:00Z\",\n      \"dataDevolucao\": null,\n      \"multa\": 0.00,\n      \"status\": \"ATIVO\",\n      \"atrasado\": false\n    }\n  ],\n  \"page\": {\n    \"size\": 10,\n    \"number\": 0,\n    \"totalElements\": 3,\n    \"totalPages\": 1\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1650,29 +2984,15 @@
               ]
             }
           },
-          "response": [
-            {
-              "name": "200 OK - Filtrado por leitor",
-              "status": "OK",
-              "code": 200,
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"livroId\": 1,\n    \"titulo\": \"Código Limpo\",\n    \"leitorId\": 1,\n    \"leitor\": \"Ana Souza\",\n    \"dataEmprestimo\": \"2026-11-08\",\n    \"dataPrevistaDevolucao\": \"2026-11-15\",\n    \"dataDevolucao\": null,\n    \"multa\": 0.00\n  }\n]",
-              "_postman_previewlanguage": "json"
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Listar empréstimos ativos - 200 OK",
+          "name": "Listar empréstimos por status (ATIVO) - 200 OK",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/emprestimos?ativos=true",
+              "raw": "{{base_url}}/emprestimos?status=ATIVO",
               "host": [
                 "{{base_url}}"
               ],
@@ -1681,24 +3001,105 @@
               ],
               "query": [
                 {
-                  "key": "ativos",
-                  "value": "true"
+                  "key": "status",
+                  "value": "ATIVO"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar empréstimos por status (DEVOLVIDO) - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/emprestimos?status=DEVOLVIDO",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "DEVOLVIDO"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar empréstimos com filtros combinados - 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/emprestimos?leitorId=3&status=ATIVO&page=0&size=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "leitorId",
+                  "value": "3"
+                },
+                {
+                  "key": "status",
+                  "value": "ATIVO"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar empréstimos - 400 Status inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/emprestimos?status=CANCELADO",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "CANCELADO"
                 }
               ]
             }
           },
           "response": [
             {
-              "name": "200 OK - Apenas ativos",
-              "status": "OK",
-              "code": 200,
+              "name": "400 Bad Request - Enum inválido",
+              "status": "Bad Request",
+              "code": 400,
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/problem+json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"livroId\": 1,\n    \"titulo\": \"Código Limpo\",\n    \"leitorId\": 1,\n    \"leitor\": \"Ana Souza\",\n    \"dataEmprestimo\": \"2026-11-08\",\n    \"dataPrevistaDevolucao\": \"2026-11-15\",\n    \"dataDevolucao\": null,\n    \"multa\": 0.00\n  }\n]",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/parametro-invalido\",\n  \"title\": \"Parâmetro inválido\",\n  \"status\": 400,\n  \"detail\": \"Valor inválido 'CANCELADO' para o parâmetro 'status'. Valores aceitos: [ATIVO, DEVOLVIDO].\",\n  \"instance\": \"/emprestimos\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1719,21 +3120,7 @@
               ]
             }
           },
-          "response": [
-            {
-              "name": "200 OK",
-              "status": "OK",
-              "code": 200,
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"livroId\": 1,\n  \"titulo\": \"Código Limpo\",\n  \"leitorId\": 1,\n  \"leitor\": \"Ana Souza\",\n  \"dataEmprestimo\": \"2026-11-08\",\n  \"dataPrevistaDevolucao\": \"2026-11-15\",\n  \"dataDevolucao\": null,\n  \"multa\": 0.00\n}",
-              "_postman_previewlanguage": "json"
-            }
-          ]
+          "response": []
         },
         {
           "name": "Buscar empréstimo por ID - 404 Não encontrado",
@@ -1762,16 +3149,51 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Empréstimo com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Empréstimo 999 não encontrado\",\n  \"instance\": \"/emprestimos/999\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Registrar devolução - 200 OK",
+          "name": "Registrar devolução no prazo - 200 OK (sem multa)",
           "request": {
             "method": "POST",
             "header": [],
+            "description": "Empréstimo #3 está dentro do prazo (multa = 0.00).",
+            "url": {
+              "raw": "{{base_url}}/emprestimos/3/devolucao",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprestimos",
+                "3",
+                "devolucao"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Devolvido sem multa",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 3,\n  \"livroId\": 3,\n  \"titulo\": \"Refatoração: Aperfeiçoando o Design de Códigos Existentes\",\n  \"leitorId\": 3,\n  \"leitor\": \"Prof. Carlos Eduardo Lima\",\n  \"dataEmprestimo\": \"2026-04-17T12:00:00Z\",\n  \"dataPrevistaDevolucao\": \"2026-05-01T12:00:00Z\",\n  \"dataDevolucao\": \"2026-04-20T12:00:00Z\",\n  \"multa\": 0.00,\n  \"status\": \"DEVOLVIDO\",\n  \"atrasado\": false\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Registrar devolução em atraso - 200 OK (com multa)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Empréstimo #1 (aluna Ana Clara Souza) está 13 dias em atraso nos dados iniciais (multa = R$ 13,00).",
             "url": {
               "raw": "{{base_url}}/emprestimos/1/devolucao",
               "host": [
@@ -1786,7 +3208,7 @@
           },
           "response": [
             {
-              "name": "200 OK - Devolução sem multa",
+              "name": "200 OK - Devolvido com multa",
               "status": "OK",
               "code": 200,
               "header": [
@@ -1795,13 +3217,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"livroId\": 1,\n  \"titulo\": \"Código Limpo\",\n  \"leitorId\": 1,\n  \"leitor\": \"Ana Souza\",\n  \"dataEmprestimo\": \"2026-11-08\",\n  \"dataPrevistaDevolucao\": \"2026-11-15\",\n  \"dataDevolucao\": \"2026-11-18\",\n  \"multa\": 3.00\n}",
+              "body": "{\n  \"id\": 1,\n  \"livroId\": 1,\n  \"titulo\": \"Código Limpo: Habilidades Práticas do Agile Software\",\n  \"leitorId\": 1,\n  \"leitor\": \"Ana Clara Souza\",\n  \"dataEmprestimo\": \"2026-03-31T12:00:00Z\",\n  \"dataPrevistaDevolucao\": \"2026-04-07T12:00:00Z\",\n  \"dataDevolucao\": \"2026-04-20T12:00:00Z\",\n  \"multa\": 13.00,\n  \"status\": \"DEVOLVIDO\",\n  \"atrasado\": false\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Registrar devolução - 404 Empréstimo não encontrado",
+          "name": "Registrar devolução - 404 Não encontrado",
           "request": {
             "method": "POST",
             "header": [],
@@ -1828,7 +3250,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Empréstimo com id 999 não encontrado.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/recurso-nao-encontrado\",\n  \"title\": \"Recurso não encontrado\",\n  \"status\": 404,\n  \"detail\": \"Empréstimo 999 não encontrado\",\n  \"instance\": \"/emprestimos/999/devolucao\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
@@ -1838,21 +3260,22 @@
           "request": {
             "method": "POST",
             "header": [],
+            "description": "Empréstimo #2 já está com status DEVOLVIDO nos dados iniciais (V2).",
             "url": {
-              "raw": "{{base_url}}/emprestimos/1/devolucao",
+              "raw": "{{base_url}}/emprestimos/2/devolucao",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "emprestimos",
-                "1",
+                "2",
                 "devolucao"
               ]
             }
           },
           "response": [
             {
-              "name": "409 Conflict - Empréstimo já devolvido",
+              "name": "409 Conflict - Já devolvido",
               "status": "Conflict",
               "code": 409,
               "header": [
@@ -1861,30 +3284,44 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O empréstimo 1 já foi devolvido.\"\n}",
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/conflito\",\n  \"title\": \"Conflito de dados\",\n  \"status\": 409,\n  \"detail\": \"O empréstimo 2 já foi devolvido.\",\n  \"instance\": \"/emprestimos/2/devolucao\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\"\n}",
               "_postman_previewlanguage": "json"
             }
           ]
         },
         {
-          "name": "Listar empréstimos atrasados - 200 OK",
+          "name": "Listar empréstimos atrasados - 200 OK (paginado)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/emprestimos/atrasados",
+              "raw": "{{base_url}}/emprestimos/atrasados?page=0&size=10&sort=dataPrevistaDevolucao,asc",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "emprestimos",
                 "atrasados"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "dataPrevistaDevolucao,asc"
+                }
               ]
             }
           },
           "response": [
             {
-              "name": "200 OK - Lista de atrasados",
+              "name": "200 OK - PagedModel",
               "status": "OK",
               "code": 200,
               "header": [
@@ -1893,7 +3330,144 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"livroId\": 1,\n    \"titulo\": \"Código Limpo\",\n    \"leitorId\": 1,\n    \"leitor\": \"Ana Souza\",\n    \"dataEmprestimo\": \"2026-11-08\",\n    \"dataPrevistaDevolucao\": \"2026-11-15\",\n    \"dataDevolucao\": null,\n    \"multa\": 0.00\n  }\n]",
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 1,\n      \"livroId\": 1,\n      \"titulo\": \"Código Limpo: Habilidades Práticas do Agile Software\",\n      \"leitorId\": 1,\n      \"leitor\": \"Ana Clara Souza\",\n      \"dataEmprestimo\": \"2026-03-31T12:00:00Z\",\n      \"dataPrevistaDevolucao\": \"2026-04-07T12:00:00Z\",\n      \"dataDevolucao\": null,\n      \"multa\": 0.00,\n      \"status\": \"ATIVO\",\n      \"atrasado\": true\n    }\n  ],\n  \"page\": {\n    \"size\": 10,\n    \"number\": 0,\n    \"totalElements\": 1,\n    \"totalPages\": 1\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Relatórios",
+      "item": [
+        {
+          "name": "Livros mais emprestados - 200 OK (limite padrão 5)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/relatorios/livros-mais-emprestados",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Ranking",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"livroId\": 1,\n    \"titulo\": \"Código Limpo: Habilidades Práticas do Agile Software\",\n    \"totalEmprestimos\": 1\n  },\n  {\n    \"livroId\": 3,\n    \"titulo\": \"Refatoração: Aperfeiçoando o Design de Códigos Existentes\",\n    \"totalEmprestimos\": 1\n  },\n  {\n    \"livroId\": 4,\n    \"titulo\": \"Designing Data-Intensive Applications\",\n    \"totalEmprestimos\": 1\n  }\n]",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Livros mais emprestados - 200 OK (limite customizado = 3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/relatorios/livros-mais-emprestados?limite=3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Livros mais emprestados - 400 Limite menor que mínimo (0)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/relatorios/livros-mais-emprestados?limite=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - ConstraintViolation",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/parametro-invalido\",\n  \"title\": \"Parâmetro inválido\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais parâmetros da requisição são inválidos.\",\n  \"instance\": \"/relatorios/livros-mais-emprestados\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"limite\": \"deve ser maior que ou igual à 1\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Livros mais emprestados - 400 Limite maior que máximo (101)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/relatorios/livros-mais-emprestados?limite=101",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "101"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - ConstraintViolation",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"http://localhost:8080/erros/parametro-invalido\",\n  \"title\": \"Parâmetro inválido\",\n  \"status\": 400,\n  \"detail\": \"Um ou mais parâmetros da requisição são inválidos.\",\n  \"instance\": \"/relatorios/livros-mais-emprestados\",\n  \"timestamp\": \"2026-04-20T12:00:00Z\",\n  \"erros\": {\n    \"limite\": \"deve ser menor que ou igual à 100\"\n  }\n}",
               "_postman_previewlanguage": "json"
             }
           ]
