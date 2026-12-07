@@ -23,4 +23,10 @@ public final class LeitorSpecs {
                 ? null
                 : cb.equal(root.get("tipo"), tipo);
     }
+
+    public static Specification<Leitor> ativoIgual(Boolean ativo) {
+        return (root, query, cb) -> Objects.isNull(ativo)
+                ? null
+                : cb.equal(root.get("ativo"), ativo);
+    }
 }

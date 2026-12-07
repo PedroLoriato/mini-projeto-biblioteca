@@ -11,6 +11,7 @@ public record LeitorResponse(
         String email,
         TipoLeitor tipo,
         EnderecoDTO endereco,
-        Instant criadoEm
+        Instant criadoEm,
+        Boolean ativo
 ) {
 }
